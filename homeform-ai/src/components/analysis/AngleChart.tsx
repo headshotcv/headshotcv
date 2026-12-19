@@ -1,4 +1,5 @@
 "use client";
+import { profileOf } from "@/lib/analysis/profiles";
 import type { AnalysisResult } from "@/lib/analysis/types";
 
 /** Primary joint angle over time with rep bottoms marked. Clicking a marker seeks. */
@@ -11,7 +12,7 @@ export function AngleChart({ result, current, onSeek, height = 140 }: { result: 
   const x = (t: number) => pad + (t / tMax) * (W - pad * 2);
   const y = (a: number) => pad + (1 - (a - aMin) / (aMax - aMin)) * (H - pad * 2 - 14);
   const d = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.angle).toFixed(1)}`).join(" ");
-  const label = result.exercise === "squat" ? "Angle du genou" : "Angle du coude";
+  const label = `Angle du ${profileOf(result.exercise)?.joint ?? "genou"}`;
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${label} au fil de la vidéo`}>

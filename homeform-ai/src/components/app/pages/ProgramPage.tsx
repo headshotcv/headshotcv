@@ -8,6 +8,8 @@ import { ProfileQuiz } from "@/components/program/ProfileQuiz";
 import { ProgramTimeline, fmtTarget } from "@/components/program/ProgramTimeline";
 import { ExerciseDemo } from "@/components/figure/ExerciseDemo";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import Link from "next/link";
+import { AiBadge } from "@/components/library/bits";
 import { Paywall, PageTitle } from "../Paywall";
 
 export function ProgramPage() {
@@ -49,25 +51,41 @@ function Inner() {
               <div><p className="eyebrow">Semaine {open.w + 1}</p><h2 className="display mt-1 text-5xl">{session.title}</h2></div>
               <button onClick={() => setOpen(null)} className="focus-ring rounded-full border border-line px-3 py-1.5 text-sm" aria-label="Fermer">Fermer</button>
             </div>
-            <ol className="mt-6 space-y-4">
-              {session.items.map((it, i) => {
-                const ex = byId(it.exerciseId)!;
-                const easier = ex.easier ? byId(ex.easier) : null;
-                return (
-                  <li key={i} className="overflow-hidden rounded-2xl border border-line sm:grid sm:grid-cols-[200px_1fr]">
-                    <ExerciseDemo demo={ex.demo} className="aspect-[4/3] sm:aspect-auto sm:h-full" label={ex.name} />
-                    <div className="p-5">
-                      <p className="text-xl font-bold [font-stretch:85%]">{ex.name}</p>
-                      <p className="mt-1 font-mono text-sm text-volt">{it.sets} séries × {fmtTarget(it)} · repos {it.rest} s</p>
-                      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-bone/75">{ex.instructions.map((s) => <li key={s}>{s}</li>)}</ul>
-                      <p className="mt-3 text-sm"><span className="text-mute">Repère : </span>{ex.cue}</p>
-                      {easier && <p className="mt-2 text-sm"><span className="text-mute">Plus facile : </span>{easier.name}</p>}
-                      {it.note && it.target === 0 && <p className="mt-2 text-sm text-amber-100">{it.note}</p>}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            {(["warmup", "main", "cooldown"] as const).map((phase) => {
+              const list = session.items.filter((it) => (it.phase ?? "main") === phase);
+              if (!list.length) return null;
+              return (
+                <div key={phase} className="mt-6">
+                  <p className="eyebrow">{phase === "warmup" ? "Échauffement" : phase === "main" ? "Exercices principaux" : "Retour au calme"}</p>
+                  <ol className="mt-3 space-y-3">
+                    {list.map((it, i) => {
+                      const ex = byId(it.exerciseId)!;
+                      const easier = ex.easier ? byId(ex.easier) : null;
+                      if (phase !== "main") return (
+                        <li key={i} className="flex items-center gap-4 rounded-2xl border border-line p-3">
+                          <ExerciseDemo demo={ex.demo} skeleton={false} className="h-14 w-20 shrink-0 rounded-xl" label={ex.name} />
+                          <Link href={`${base}/exercices/${ex.id}`} className="min-w-0 flex-1 truncate font-semibold hover:text-volt">{ex.name}</Link>
+                          <span className="shrink-0 font-mono text-xs text-mute">{fmtTarget(it)}</span>
+                        </li>
+                      );
+                      return (
+                        <li key={i} className="overflow-hidden rounded-2xl border border-line sm:grid sm:grid-cols-[200px_1fr]">
+                          <ExerciseDemo demo={ex.demo} className="aspect-[4/3] sm:aspect-auto sm:h-full" label={ex.name} />
+                          <div className="p-5">
+                            <div className="flex flex-wrap items-center gap-2"><Link href={`${base}/exercices/${ex.id}`} className="text-xl font-bold [font-stretch:85%] hover:text-volt">{ex.name}</Link><AiBadge status={ex.ai} short /></div>
+                            <p className="mt-1 font-mono text-sm text-volt">{it.sets} séries × {fmtTarget(it)}{ex.perSide && it.unit === "reps" ? " par côté" : ""} · repos {it.rest} s{it.load ? ` · ${it.load}` : ""}</p>
+                            <p className="mt-3 text-sm"><span className="text-mute">Repère : </span>{ex.cue}</p>
+                            {easier && <p className="mt-2 text-sm"><span className="text-mute">Plus facile : </span>{easier.name}</p>}
+                            {it.note && <p className={`mt-2 text-sm ${it.target === 0 ? "text-amber-100" : "text-bone/60"}`}>{it.note}</p>}
+                            <Link href={`${base}/exercices/${ex.id}`} className="mt-3 inline-block font-mono text-[11px] uppercase tracking-[0.14em] text-bone/60 hover:text-volt">Fiche complète →</Link>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              );
+            })}
             <ButtonLink href={`${base}/seance/${open.w}-${session.id}`} size="lg" arrow className="mt-6 w-full">Lancer cette séance</ButtonLink>
           </div>
         </div>

@@ -9,7 +9,7 @@ const SLIDES: { goal: Goal; clip: ClipKey; pos?: string; weeks: string; focus: s
   { goal: "debuter", clip: "familyPushups", pos: "45% 50%", weeks: "4 sem.", focus: ["Squat", "Pompes inclinées", "Pont fessier"], level: "Débutant" },
   { goal: "pompes", clip: "livingPushups", pos: "55% 50%", weeks: "4 sem.", focus: ["Pompes inclinées", "Sur les genoux", "Test max"], level: "Tous niveaux" },
   { goal: "bas", clip: "livingLunges", pos: "40% 50%", weeks: "4 sem.", focus: ["Fentes", "Chaise", "Pont fessier"], level: "Tous niveaux" },
-  { goal: "haut", clip: "faceCloseup", weeks: "4 sem.", focus: ["Pompes", "Dips sur chaise", "Tirage"], level: "Intermédiaire" },
+  { goal: "haut", clip: "faceCloseup", weeks: "4 sem.", focus: ["Pompes", "Pompes Pike", "Tirage"], level: "Intermédiaire" },
   { goal: "fullbody", clip: "loftWorkout", weeks: "4 sem.", focus: ["Squat", "Mountain climbers", "Planche"], level: "Tous niveaux" },
   { goal: "renforcement", clip: "loftSquats", weeks: "4 sem.", focus: ["Squat", "Fentes", "Gainage"], level: "Intermédiaire" },
 ];

@@ -57,7 +57,8 @@ export interface AccountData {
   challenges: ChallengeDone[];
 }
 
-export interface User { id: string; email: string }
+export interface User { id: string; email: string; firstName?: string }
+export interface SignUpMeta { firstName?: string; phone?: string }
 
 export const EMPTY_DATA: AccountData = { profile: null, program: null, analyses: [], logs: [], goals: [], coachConsent: false, subscription: { status: "none" }, assessments: [], challenges: [] };
 

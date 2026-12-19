@@ -1,5 +1,5 @@
 "use client";
-import { EMPTY_DATA, type AccountData, type Assessment, type ChallengeDone, type PersonalGoal, type StoredAnalysis, type Subscription, type User, type WorkoutLog } from "./types";
+import { EMPTY_DATA, type AccountData, type Assessment, type ChallengeDone, type PersonalGoal, type SignUpMeta, type StoredAnalysis, type Subscription, type User, type WorkoutLog } from "./types";
 import type { Profile, Program } from "@/lib/program/generate";
 import { isSupabaseConfigured, LOCAL_SESSION_COOKIE } from "@/lib/supabase/config";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -7,7 +7,9 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 export interface Repo {
   mode: "local" | "supabase";
   currentUser(): Promise<User | null>;
-  signUp(email: string, password: string): Promise<{ user: User | null; needsConfirmation?: boolean }>;
+  signUp(email: string, password: string, meta?: SignUpMeta, next?: string): Promise<{ user: User | null; needsConfirmation?: boolean }>;
+  /** OAuth (Google). Redirects the browser; throws when the provider is not available. */
+  signInWithGoogle(next: string): Promise<void>;
   signIn(email: string, password: string): Promise<User>;
   signOut(): Promise<void>;
   load(user: User): Promise<AccountData>;
@@ -41,23 +43,24 @@ const localRepo: Repo = {
   mode: "local",
   async currentUser() {
     const id = lread<string | null>(LK.session, null);
-    const u = lread<Record<string, { id: string; email: string; hash: string }>>(LK.users, {});
+    const u = lread<Record<string, { id: string; email: string; hash: string; firstName?: string }>>(LK.users, {});
     const found = Object.values(u).find((x) => x.id === id);
     if (!found) { setCookie(null); return null; }
     setCookie(found.id);
-    return { id: found.id, email: found.email };
+    return { id: found.id, email: found.email, firstName: found.firstName };
   },
-  async signUp(email, password) {
-    const users = lread<Record<string, { id: string; email: string; hash: string }>>(LK.users, {});
+  async signUp(email, password, meta) {
+    const users = lread<Record<string, { id: string; email: string; hash: string; firstName?: string; phone?: string }>>(LK.users, {});
     const key = email.trim().toLowerCase();
     if (users[key]) throw new Error("Un compte existe déjà avec cet e-mail.");
     const id = `local_${crypto.randomUUID()}`;
-    users[key] = { id, email: key, hash: await sha(password + key) };
+    users[key] = { id, email: key, hash: await sha(password + key), firstName: meta?.firstName, phone: meta?.phone };
     lwrite(LK.users, users);
     lwrite(LK.session, id);
     setCookie(id);
-    return { user: { id, email: key } };
+    return { user: { id, email: key, firstName: meta?.firstName } };
   },
+  async signInWithGoogle() { throw new Error("La connexion Google sera disponible dès que Supabase et le fournisseur Google seront configurés."); },
   async signIn(email, password) {
     const users = lread<Record<string, { id: string; email: string; hash: string }>>(LK.users, {});
     const key = email.trim().toLowerCase();
@@ -65,7 +68,7 @@ const localRepo: Repo = {
     if (!u || u.hash !== (await sha(password + key))) throw new Error("E-mail ou mot de passe incorrect.");
     lwrite(LK.session, u.id);
     setCookie(u.id);
-    return { id: u.id, email: u.email };
+    return { id: u.id, email: u.email, firstName: (u as { firstName?: string }).firstName };
   },
   async signOut() { localStorage.removeItem(LK.session); setCookie(null); },
   async load(user) { return { ...EMPTY_DATA, ...lread<Partial<AccountData>>(LK.data(user.id), {}) }; },
@@ -91,22 +94,32 @@ const localRepo: Repo = {
 const sb = () => supabaseBrowser();
 function check<T>(r: { data: T; error: { message: string } | null }): T { if (r.error) throw new Error(r.error.message); return r.data; }
 
+/** First name from e-mail sign-up metadata or from the Google profile. */
+function firstNameOf(m: Record<string, unknown> | undefined) {
+  const v = (m?.first_name ?? m?.given_name ?? (typeof m?.full_name === "string" ? m.full_name.split(" ")[0] : undefined) ?? (typeof m?.name === "string" ? m.name.split(" ")[0] : undefined)) as string | undefined;
+  return v ? String(v).slice(0, 40) : undefined;
+}
+
 const supabaseRepo: Repo = {
   mode: "supabase",
   async currentUser() {
     const { data } = await sb().auth.getUser();
-    return data.user ? { id: data.user.id, email: data.user.email ?? "" } : null;
+    return data.user ? { id: data.user.id, email: data.user.email ?? "", firstName: firstNameOf(data.user.user_metadata) } : null;
   },
-  async signUp(email, password) {
-    const { data, error } = await sb().auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/auth/callback?next=/app` } });
-    if (error) throw new Error(error.message);
+  async signUp(email, password, meta, next = "/bienvenue") {
+    const { data, error } = await sb().auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`, data: { first_name: meta?.firstName ?? null, phone_number: meta?.phone || null } } });
+    if (error) throw new Error(error.message === "User already registered" ? "Un compte existe déjà avec cet e-mail." : error.message);
     if (!data.session) return { user: null, needsConfirmation: true };
-    return { user: { id: data.user!.id, email: data.user!.email ?? email } };
+    return { user: { id: data.user!.id, email: data.user!.email ?? email, firstName: meta?.firstName } };
+  },
+  async signInWithGoogle(next) {
+    const { error } = await sb().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
+    if (error) throw new Error(error.message.includes("not enabled") ? "La connexion Google n’est pas encore activée. Utilise ton e-mail." : error.message);
   },
   async signIn(email, password) {
     const { data, error } = await sb().auth.signInWithPassword({ email, password });
     if (error) throw new Error(error.message === "Invalid login credentials" ? "E-mail ou mot de passe incorrect." : error.message);
-    return { id: data.user.id, email: data.user.email ?? email };
+    return { id: data.user.id, email: data.user.email ?? email, firstName: firstNameOf(data.user.user_metadata) };
   },
   async signOut() { await sb().auth.signOut(); },
   async load(user) {

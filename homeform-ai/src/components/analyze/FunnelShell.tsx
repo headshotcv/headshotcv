@@ -5,6 +5,7 @@ import { AnalyzerFlow } from "./AnalyzerFlow";
 import { Logo } from "@/components/ui/Logo";
 import { LocalModeBanner } from "@/components/app/LocalModeBanner";
 import Link from "next/link";
+import { Aurora } from "@/components/ui/fx";
 
 function Inner() {
   const { user, data, loading } = useAccount();
@@ -17,7 +18,7 @@ function Inner() {
         </div>
       </header>
       <LocalModeBanner />
-      <main className="wrap py-10 sm:py-14">{!loading && <AnalyzerFlow mode="public" user={user} fullAccess={hasAccess(data.subscription)} />}</main>
+      <main className="relative overflow-hidden"><Aurora className="opacity-60" /><div className="wrap relative py-10 sm:py-14">{!loading && <AnalyzerFlow mode="public" user={user} fullAccess={hasAccess(data.subscription)} />}</div></main>
     </>
   );
 }

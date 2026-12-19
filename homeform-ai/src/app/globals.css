@@ -72,3 +72,27 @@ body {
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* Funnel range slider (volt thumb on a progress track) */
+.hf-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; outline: none; }
+.hf-range::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; border-radius: 999px; background: var(--color-volt); border: 6px solid var(--color-ink); box-shadow: 0 0 0 2px var(--color-volt), 0 8px 24px -6px rgb(212 255 58 / 0.6); cursor: grab; }
+.hf-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 999px; background: var(--color-volt); border: 6px solid var(--color-ink); box-shadow: 0 0 0 2px var(--color-volt); cursor: grab; }
+.hf-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--color-bone); }
+
+/* ---------------------------------------------------------------- premium SaaS layer (V2) */
+@keyframes aurora-a { 0%,100% { transform: translate3d(-10%, -6%, 0) scale(1); } 50% { transform: translate3d(8%, 6%, 0) scale(1.15); } }
+@keyframes aurora-b { 0%,100% { transform: translate3d(10%, 8%, 0) scale(1.1); } 50% { transform: translate3d(-6%, -8%, 0) scale(0.95); } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes grid-pan { from { background-position: 0 0; } to { background-position: 48px 48px; } }
+.fx-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.fx-aurora > span { position: absolute; width: 60vmax; height: 60vmax; border-radius: 9999px; filter: blur(90px); opacity: 0.16; will-change: transform; }
+.fx-aurora > span:nth-child(1) { left: -20vmax; top: -25vmax; background: radial-gradient(circle, var(--color-volt), transparent 65%); animation: aurora-a 22s ease-in-out infinite; }
+.fx-aurora > span:nth-child(2) { right: -25vmax; bottom: -30vmax; background: radial-gradient(circle, #3affc8, transparent 65%); opacity: 0.09; animation: aurora-b 28s ease-in-out infinite; }
+.fx-grid { position: absolute; inset: 0; pointer-events: none; z-index: 0; background-image: linear-gradient(rgb(242 239 232 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(242 239 232 / 0.035) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%); animation: grid-pan 30s linear infinite; }
+.fx-shimmer { background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.08) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
+.fx-card { position: relative; border: 1px solid var(--color-line); background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01)); box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 60px -32px rgb(0 0 0 / 0.8); }
+.fx-card-glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(212 255 58 / 0.10), transparent 45%); }
+.fx-card:hover .fx-card-glow { opacity: 1; }
+.fx-pulse::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--color-volt); animation: pulse-ring 1.8s ease-out infinite; }
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { ProfileQuiz } from "@/components/program/ProfileQuiz";
+import { LegacyProfileQuiz as ProfileQuiz } from "@/components/program/LegacyProfileQuiz";
 import { ProgramTimeline } from "@/components/program/ProgramTimeline";
 import { ProgramSlider } from "./ProgramSlider";
 import { VideoLoop } from "@/components/media/VideoLoop";

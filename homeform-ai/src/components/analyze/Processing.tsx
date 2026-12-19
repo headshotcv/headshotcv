@@ -10,7 +10,7 @@ const STAGES = [
 
 export function Processing({ state, onCancel }: { state: Extract<JobState, { phase: "running" }>; onCancel: () => void }) {
   const idx = STAGES.findIndex(([k]) => k === state.stage);
-  const pct = Math.round((state.stage === "model" ? 0.03 : state.stage === "frames" ? 0.05 + state.progress * 0.9 : 0.98) * 100);
+  const pct = Math.round((state.stage === "model" ? 0.01 + state.progress * 0.04 : state.stage === "frames" ? 0.05 + state.progress * 0.9 : 0.98) * 100);
   return (
     <div className="mx-auto max-w-xl py-10 text-center" aria-live="polite">
       <p className="display text-[96px] tabular text-volt">{pct}%</p>

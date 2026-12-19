@@ -3,22 +3,30 @@ import { useEffect, useRef, useState } from "react";
 import { useAccount } from "@/lib/store/AccountProvider";
 import type { AccountData } from "@/lib/store/types";
 import { byId } from "@/lib/program/exercises";
-import { GOALS } from "@/lib/program/generate";
+import { GOALS, PROGRAM_TYPES } from "@/lib/program/generate";
+import { BAND_LABEL, EQUIPMENT, ZONES, normalizeEquipment } from "@/lib/catalog";
 import { Paywall, PageTitle } from "../Paywall";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const EQUIP: Record<string, string> = { chair: "chaise", mat: "tapis", band: "élastique", dumbbells: "haltères", bar: "barre de traction" };
 
 /** Compact, factual summary sent to the coach only with the user's consent. */
 export function buildCoachContext(d: AccountData): string {
   const lines: string[] = [];
   if (d.profile) {
     lines.push(`Objectif : ${GOALS[d.profile.goal].title}. Niveau : ${["débutant", "intermédiaire", "avancé"][d.profile.level - 1]}. ${d.profile.days} séances/semaine de ${d.profile.minutes} min.`);
-    lines.push(`Matériel : ${d.profile.equipment.length ? d.profile.equipment.map((e) => EQUIP[e] ?? e).join(", ") : "aucun"}.`);
+    const eq = normalizeEquipment(d.profile.equipment).filter((e) => e !== "none");
+    lines.push(`Matériel déclaré (ne propose rien d'autre) : ${eq.length ? eq.map((e) => EQUIPMENT[e].label).join(", ") : "aucun"}.`);
+    const det = d.profile.equipmentDetails;
+    if (det?.dumbbellKg?.length) lines.push(`Haltères : ${det.dumbbellKg.join(", ")} kg (${det.dumbbellCount === 1 ? "un seul" : "paire"}).`);
+    if (det?.kettlebellKg?.length) lines.push(`Kettlebells : ${det.kettlebellKg.join(", ")} kg.`);
+    if (det?.bandLevels?.length) lines.push(`Élastiques : ${det.bandLevels.map((b) => BAND_LABEL[b]).join(", ")}.`);
+    if (d.profile.jumps === false) lines.push("Pas d'exercices avec sauts.");
+    if (d.profile.limitations?.length) lines.push(`Zones à ménager déclarées (pas un diagnostic) : ${d.profile.limitations.map((z) => ZONES[z]).join(", ")}.`);
   }
+  if (d.program?.type) lines.push(`Programme actuel : ${PROGRAM_TYPES[d.program.type].title}.`);
   const recent = d.logs.slice(0, 6);
   if (recent.length) {
     lines.push("Dernières séances :");

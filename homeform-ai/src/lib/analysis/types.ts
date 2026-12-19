@@ -21,7 +21,9 @@ export interface VideoMeta {
   duration: number;
 }
 
-export type ExerciseId = "squat" | "pushup";
+import type { AnalysisId } from "./profiles.ts";
+/** squat & pushup: validated engine; the others: experimental generic engine (see profiles.ts) */
+export type ExerciseId = AnalysisId;
 
 export type RejectionCode =
   | "video_too_short"
@@ -103,4 +105,6 @@ export interface AnalysisResult {
   series: SeriesPoint[];
   meta: VideoMeta & { framesAnalysed: number; detectionRate: number };
   createdAt: string;
+  /** true when produced by the experimental engine */
+  experimental?: boolean;
 }

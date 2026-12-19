@@ -2,12 +2,16 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ExerciseId } from "@/lib/analysis/types";
-import { ProfileQuiz } from "@/components/program/ProfileQuiz";
+import { LegacyProfileQuiz } from "@/components/program/LegacyProfileQuiz";
+import { FunnelQuiz } from "@/components/funnel/FunnelQuiz";
+import { useSearchParams } from "next/navigation";
+import { track } from "@/lib/analytics";
 import { PoseVideo } from "@/components/media/PoseVideo";
 import { Capture, FilmingGuide } from "./Capture";
 import { Processing } from "./Processing";
 import { Rejected, ResultView } from "./ResultView";
 import { useAnalysisJob } from "./useAnalysisJob";
+import { VideoPreview } from "./VideoPreview";
 import { ButtonLink, Button } from "@/components/ui/Button";
 import { PricingCards } from "@/components/landing/Pricing";
 import { getDraftProfile, saveDraftProfile, savePendingAnalysis } from "@/lib/store/draft";
@@ -16,6 +20,9 @@ import { newId } from "@/lib/store/id";
 import { useAccount } from "@/lib/store/AccountProvider";
 import type { User } from "@/lib/store/types";
 import { cn } from "@/lib/cn";
+import { ExerciseDemo } from "@/components/figure/ExerciseDemo";
+import { PROFILES } from "@/lib/analysis/profiles";
+import type { DemoKey } from "@/lib/program/poses";
 
 type Step = "quiz" | "exercise" | "capture" | "analysis";
 const FUNNEL: { key: Step; label: string }[] = [
@@ -23,6 +30,11 @@ const FUNNEL: { key: Step; label: string }[] = [
   { key: "exercise", label: "Exercice" },
   { key: "capture", label: "Vidéo" },
   { key: "analysis", label: "Analyse" },
+];
+
+const EXPERIMENTAL_PICKS: { id: ExerciseId; demo: DemoKey }[] = [
+  { id: "lunge", demo: "lunge" }, { id: "bridge", demo: "glute-bridge" }, { id: "curl", demo: "curl" },
+  { id: "press", demo: "press" }, { id: "pullup", demo: "pullup" }, { id: "lateral-raise", demo: "raise" },
 ];
 
 export function ExercisePicker({ value, onPick }: { value?: ExerciseId; onPick: (e: ExerciseId) => void }) {
@@ -41,7 +53,18 @@ export function ExercisePicker({ value, onPick }: { value?: ExerciseId; onPick: 
           </div>
         </button>
       ))}
-      <p className="text-sm text-mute sm:col-span-2">D’autres exercices seront ajoutés une fois ces deux-là validés avec des professionnels.</p>
+      <div className="sm:col-span-2">
+        <p className="eyebrow mt-4">Mouvements en test · analyse expérimentale</p>
+        <p className="mt-1 text-sm text-mute">Comptage et amplitude mesurés, mais pas encore validés sur un large jeu de vidéos : les résultats sont signalés comme expérimentaux.</p>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {EXPERIMENTAL_PICKS.map((o) => (
+            <button key={o.id} type="button" onClick={() => onPick(o.id)} aria-pressed={value === o.id} className={cn("focus-ring overflow-hidden rounded-[18px] border text-left", value === o.id ? "border-volt" : "border-line hover:border-bone/30")}>
+              <ExerciseDemo demo={o.demo} skeleton={false} className="aspect-[16/10]" label={PROFILES[o.id].label} />
+              <span className="block p-3"><span className="block text-sm font-semibold">{PROFILES[o.id].label}</span><span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-volt">Expérimental</span></span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -53,9 +76,13 @@ export function AnalyzerFlow({ mode = "public", user, fullAccess = false }: { mo
   const [keepVideo, setKeepVideo] = useState(true);
   const [savedId, setSavedId] = useState<string | null>(null);
   const job = useAnalysisJob();
+  const [preview, setPreview] = useState<Blob | null>(null);
   const { repo, base, refresh } = useAccount();
 
-  useEffect(() => { if (mode === "public" && getDraftProfile()) setStep("exercise"); }, [mode]);
+  // ?v=classic keeps the original funnel (5 questions then the video) for comparison
+  const classic = useSearchParams().get("v") === "classic";
+  useEffect(() => { if (mode === "public" && classic && getDraftProfile()) setStep("exercise"); }, [mode, classic]);
+  useEffect(() => { if (mode === "public" && classic) track("funnel_start", { variant: "classic" }); }, [mode, classic]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [step, job.state.phase]);
 
   // persist finished analyses
@@ -82,7 +109,7 @@ export function AnalyzerFlow({ mode = "public", user, fullAccess = false }: { mo
 
   return (
     <div>
-      <ol className="mb-10 flex gap-2" aria-label="Progression">
+      {!(step === "quiz" && !classic) && <ol className="mb-10 flex gap-2" aria-label="Progression">
         {steps.map((f) => {
           const i = FUNNEL.findIndex((x) => x.key === f.key);
           return (
@@ -92,31 +119,36 @@ export function AnalyzerFlow({ mode = "public", user, fullAccess = false }: { mo
             </li>
           );
         })}
-      </ol>
+      </ol>}
 
-      {step === "quiz" && (
+      {step === "quiz" && classic && (
         <div className="mx-auto max-w-2xl">
-          <ProfileQuiz submitLabel="Continuer" onDone={(p) => { saveDraftProfile(p); setStep("exercise"); }} />
+          <LegacyProfileQuiz submitLabel="Continuer" onStep={(i) => track("funnel_question", { variant: "classic", step: i + 1, key: `legacy_${i + 1}` })} onDone={(p) => { saveDraftProfile(p); track("funnel_complete", { variant: "classic", questions: 5 }); setStep("exercise"); }} />
         </div>
       )}
+      {step === "quiz" && !classic && <FunnelQuiz user={user} onTryFree={() => setStep("exercise")} />}
 
       {step === "exercise" && (
         <div>
           <h1 className="display text-5xl sm:text-7xl">Quel exercice ?</h1>
           <p className="mb-8 mt-3 text-bone/70">Version actuelle : deux exercices, analysés avec soin.</p>
-          <ExercisePicker value={exercise} onPick={(e) => { setExercise(e); setStep("capture"); }} />
+          <ExercisePicker value={exercise} onPick={(e) => { setExercise(e); setStep("capture"); track("exercise_selected", { exercise: e }); }} />
           {mode === "public" && <button onClick={() => setStep("quiz")} className="focus-ring mt-6 text-sm text-mute underline">Modifier mon profil</button>}
         </div>
       )}
 
-      {step === "capture" && exercise && job.state.phase === "idle" && (
+      {step === "capture" && exercise && job.state.phase === "idle" && preview && (
+        <VideoPreview blob={preview} onBack={() => setPreview(null)} onAnalyse={() => { const b = preview; setPreview(null); setStep("analysis"); job.run(b, exercise); }} />
+      )}
+
+      {step === "capture" && exercise && job.state.phase === "idle" && !preview && (
         <div className="space-y-8">
           <div>
-            <button onClick={() => setStep("exercise")} className="focus-ring mb-4 font-mono text-xs uppercase tracking-[0.14em] text-bone/70">← {exercise === "squat" ? "Squat" : "Pompes"}</button>
+            <button onClick={() => setStep("exercise")} className="focus-ring mb-4 font-mono text-xs uppercase tracking-[0.14em] text-bone/70">← {PROFILES[exercise].label}</button>
             <h1 className="display text-5xl sm:text-7xl">Filme ta série</h1>
           </div>
           <FilmingGuide exercise={exercise} />
-          <Capture exercise={exercise} onVideo={(b) => { setStep("analysis"); job.run(b, exercise); }} />
+          <Capture exercise={exercise} onVideo={(b) => setPreview(b)} />
           <label className="flex items-start gap-3 text-sm text-bone/80">
             <input type="checkbox" checked={keepVideo} onChange={(e) => setKeepVideo(e.target.checked)} className="mt-1 accent-[var(--color-volt)]" />
             <span>Garder la vidéo <strong>sur cet appareil uniquement</strong> pour la revoir avec les repères. Tu pourras la supprimer à tout moment.</span>

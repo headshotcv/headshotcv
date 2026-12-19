@@ -9,6 +9,7 @@ import { smooth } from "./signal.ts";
 import { segmentReps } from "./reps.ts";
 import { KEY_JOINTS } from "./classify.ts";
 import { THRESHOLDS as T } from "./thresholds.ts";
+import { PROFILES } from "./profiles.ts";
 
 export interface LiveState {
   angle: number | null;
@@ -18,11 +19,15 @@ export interface LiveState {
 }
 
 export function primaryAngle(lm: Landmark[], exercise: ExerciseId, aspect: number, side: Side): number | null {
-  const j = sideIdx(side);
-  const ids = exercise === "squat" ? [j.hip, j.knee, j.ankle] : [j.shoulder, j.elbow, j.wrist];
-  if (ids.some((i) => lm[i].visibility < T.detection.minVisibility)) return null;
-  const p = (i: number) => toPoint(lm[i], aspect);
-  return angle(p(ids[0]), p(ids[1]), p(ids[2]));
+  const one = (s: Side) => {
+    const ids = PROFILES[exercise].joints(s);
+    if (ids.some((i) => lm[i].visibility < T.detection.minVisibility)) return null;
+    const p = (i: number) => toPoint(lm[i], aspect);
+    return angle(p(ids[0]), p(ids[1]), p(ids[2]));
+  };
+  if (PROFILES[exercise].bothSides) { const a = one("left"), b = one("right"); return a === null ? b : b === null ? a : Math.min(a, b); }
+  void sideIdx;
+  return one(side);
 }
 
 export class LiveRepCounter {
@@ -42,8 +47,8 @@ export class LiveRepCounter {
       this.last = { ...this.last, angle: null, hint: "Aucune personne détectée", tracking: false };
       return this.last;
     }
-    const L = this.exercise === "squat" ? [23, 25, 27] : [11, 13, 15];
-    const R = this.exercise === "squat" ? [24, 26, 28] : [12, 14, 16];
+    const L = PROFILES[this.exercise].joints("left");
+    const R = PROFILES[this.exercise].joints("right");
     this.visL = this.visL * 0.9 + (L.reduce((s, i) => s + lm[i].visibility, 0) / 3) * 0.1;
     this.visR = this.visR * 0.9 + (R.reduce((s, i) => s + lm[i].visibility, 0) / 3) * 0.1;
     const side: Side = this.visL >= this.visR ? "left" : "right";
@@ -58,7 +63,9 @@ export class LiveRepCounter {
     let reps = this.last.reps;
     if (tSec - this.lastSeg > 0.25) {
       this.lastSeg = tSec;
-      reps = segmentReps(smooth(this.angles), this.times, { minRange: this.exercise === "squat" ? T.squat.minRange : T.pushup.minRange }).length;
+      const prof = PROFILES[this.exercise];
+      const sig = smooth(this.angles);
+      reps = segmentReps(prof.invert ? sig.map((x) => (x === null ? null : 360 - x)) : sig, this.times, { minRange: prof.minRange }).length;
     }
     this.last = { angle: a, reps, hint, tracking: a !== null };
     return this.last;

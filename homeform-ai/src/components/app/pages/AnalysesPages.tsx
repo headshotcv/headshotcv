@@ -1,4 +1,5 @@
 "use client";
+import { profileOf } from "@/lib/analysis/profiles";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -37,7 +38,7 @@ export function AnalysesListPage() {
                 <Link href={`${base}/analyses/${a.id}`} className="focus-ring block rounded-2xl border border-line bg-ink-2 p-5 transition-colors hover:border-bone/30">
                   <div className="flex items-center justify-between"><p className="font-mono text-xs text-mute">{new Date(a.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</p>{a.status === "uncertain" && <span className="font-mono text-[10px] uppercase text-amber-200">Fiabilité réduite</span>}</div>
                   <p className="mt-3 text-xl font-bold [font-stretch:85%]">{a.exercise ? EXERCISE_LABEL[a.exercise] : "—"}</p>
-                  <p className="mt-1 text-sm text-bone/70">{a.result.summary.repCount} rép. · {a.exercise === "pushup" ? "coude" : "genou"} {Math.round(a.result.summary.avgMinAngle ?? 0)}° au point bas</p>
+                  <p className="mt-1 text-sm text-bone/70">{a.result.summary.repCount} rép. · {a.exercise ? profileOf(a.exercise)?.joint ?? "" : "genou"} {Math.round(a.result.summary.avgMinAngle ?? 0)}° au point bas</p>
                   <p className="mt-3 text-sm">{imp.length ? <span className="text-flare">● {imp[0].title}{imp.length > 1 ? ` (+${imp.length - 1})` : ""}</span> : <span className="text-volt">● Aucun point à travailler relevé</span>}</p>
                 </Link>
               </li>

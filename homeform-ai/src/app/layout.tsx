@@ -1,3 +1,4 @@
+import { AnalyticsBeacon } from "@/components/AnalyticsBeacon";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SITE } from "@/config/site";
@@ -20,7 +21,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh overflow-x-hidden">{children}</body>
+      <body className="min-h-dvh overflow-x-hidden">{children}<AnalyticsBeacon /></body>
     </html>
   );
 }

@@ -1,5 +1,4 @@
 import { SectionHead } from "@/components/ui/SectionHead";
-import { PLANS, formatPrice } from "@/config/pricing";
 import Link from "next/link";
 
 const QA: [string, React.ReactNode][] = [
@@ -7,8 +6,6 @@ const QA: [string, React.ReactNode][] = [
   ["Est-ce que je dois acheter du matériel ?", "Non. Tout peut se faire au poids du corps. Si tu as une chaise, un élastique, des haltères ou une barre de traction, tu peux l’indiquer et le programme en tiendra compte."],
   ["Comment filmer mon exercice ?", "Pose ton téléphone au sol ou sur un meuble bas, à 2–3 m, de profil. Ton corps entier (tête, mains, pieds) doit rester visible pendant toute la série. Lumière devant toi, pas dans ton dos. Fais 3 à 10 répétitions."],
   ["Est-ce que l’IA remplace un coach ?", "Non. L’analyse décrit ce qui est mesurable sur la vidéo (angles, amplitude, rythme, alignement) et propose des exercices adaptés. Elle ne remplace ni un coach diplômé, ni un avis médical, et ne détecte pas de blessure. En cas de douleur, arrête et consulte."],
-  ["Comment fonctionne l’abonnement ?", <>Ta première analyse est gratuite. L’abonnement complet coûte {formatPrice(PLANS.monthly.price)} par mois ou {formatPrice(PLANS.annual.price)} par an (TTC) et se renouvelle automatiquement à la fin de chaque période. Le prix est toujours affiché avant le paiement.</>],
-  ["Puis-je annuler mon abonnement ?", "Oui, à tout moment depuis « Mon compte ». L’annulation prend effet à la fin de la période déjà payée : tu gardes l’accès jusque-là et tu n’es plus prélevé ensuite."],
   ["Que deviennent mes vidéos ?", <>Elles ne quittent pas ton appareil : l’analyse est réalisée dans ton navigateur. Seuls les résultats chiffrés (angles, répétitions, observations) sont enregistrés dans ton compte. Tu peux garder la vidéo sur ton appareil pour la revoir, ou la supprimer à tout moment. Détails dans la <Link className="underline" href="/legal/confidentialite">politique de confidentialité</Link>.</>],
 ];
 

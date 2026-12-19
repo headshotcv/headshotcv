@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured, LOCAL_SESSION_COOKIE, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
-const PROTECTED = ["/app", "/abonnement"];
+const PROTECTED = ["/app", "/abonnement", "/bienvenue"];
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next({ request: req });

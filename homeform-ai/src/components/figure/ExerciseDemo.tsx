@@ -6,8 +6,15 @@ import { DEMOS, lerpJoints, type DemoKey } from "@/lib/program/poses";
 import type { Joints } from "@/lib/analysis/synthetic";
 import { cn } from "@/lib/cn";
 
+function jointAngle(j: Joints, h: "knee" | "elbow" | "hip") {
+  const [a, b, c] = h === "knee" ? [j.hip, j.knee, j.ankle] : h === "elbow" ? [j.shoulder, j.elbow, j.wrist] : [j.shoulder, j.hip, j.knee];
+  const v1 = { x: a.x - b.x, y: a.y - b.y }, v2 = { x: c.x - b.x, y: c.y - b.y };
+  const d = Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y) || 1;
+  return (Math.acos(Math.max(-1, Math.min(1, (v1.x * v2.x + v1.y * v2.y) / d))) * 180) / Math.PI;
+}
+
 /** Looping, original stick-volume demonstration of an exercise (side view). */
-export function ExerciseDemo({ demo, className, skeleton = true, label }: { demo?: DemoKey; className?: string; skeleton?: boolean; label?: string }) {
+export function ExerciseDemo({ demo, className, skeleton = true, label, highlight }: { demo?: DemoKey; className?: string; skeleton?: boolean; label?: string; highlight?: "knee" | "elbow" | "hip" }) {
   const { t, ref } = useClock(!!demo, 1);
   const d = demo ? DEMOS[demo] : undefined;
   const W = 600, H = 420, ground = H * 0.86;
@@ -22,8 +29,9 @@ export function ExerciseDemo({ demo, className, skeleton = true, label }: { demo
     const pts = [d.a, d.b].flatMap((k) => [...Object.entries(k).filter(([n]) => n !== "far").map(([, v]) => v as { x: number; y: number }), ...Object.values(k.far ?? {})]);
     const minX = Math.min(...pts.map((p) => p.x)) - 0.08, maxX = Math.max(...pts.map((p) => p.x)) + 0.08;
     const maxY = Math.max(...pts.map((p) => p.y)) + 0.08;
-    const sc = Math.min((W * 0.9) / (maxX - minX), (ground - 20) / maxY);
-    const ox = W / 2 - ((minX + maxX) / 2) * sc;
+    // rounded: identical SVG on the server and in the browser (no hydration mismatch)
+    const sc = Math.round(Math.min((W * 0.9) / (maxX - minX), (ground - 20) / maxY) * 1000) / 1000;
+    const ox = Math.round((W / 2 - ((minX + maxX) / 2) * sc) * 1000) / 1000;
     return { joints: j, scale: sc, origin: { x: ox, y: ground + 0.035 * sc } };
   }, [t, d]);
 
@@ -52,8 +60,38 @@ export function ExerciseDemo({ demo, className, skeleton = true, label }: { demo
         {d?.prop === "sofa" && joints && (
           <rect x={origin.x + joints.wrist.x * scale - 30} y={origin.y - joints.wrist.y * scale} width={W} height={ground} rx={10} fill="rgb(242 239 232 / 0.07)" />
         )}
-        {joints && <Athlete joints={joints} origin={origin} scale={scale} skeleton={skeleton} />}
-        {!joints && <text x={W / 2} y={H / 2} textAnchor="middle" fill="var(--color-mute)" fontFamily="var(--font-mono)" fontSize={14}>Démonstration à venir — suis les instructions</text>}
+        {d?.prop === "bar" && (
+          <g stroke="rgb(242 239 232 / 0.3)" strokeWidth={5} strokeLinecap="round">
+            <line x1={origin.x + (d.a.wrist.x - 0.25) * scale} x2={origin.x + (d.a.wrist.x + 0.25) * scale} y1={origin.y - d.a.wrist.y * scale} y2={origin.y - d.a.wrist.y * scale} />
+          </g>
+        )}
+        {d?.prop === "bench" && (
+          <rect x={origin.x + (d.a.shoulder.x - 0.12) * scale} y={origin.y - (d.a.shoulder.y - 0.03) * scale} width={0.28 * scale} height={(d.a.shoulder.y - 0.065) * scale} rx={6} fill="rgb(242 239 232 / 0.1)" />
+        )}
+        {d?.prop === "box" && (
+          <rect x={origin.x + (d.b.ankle.x - 0.14) * scale} y={origin.y - 0.235 * scale} width={0.32 * scale} height={0.2 * scale} rx={4} fill="rgb(242 239 232 / 0.1)" stroke="rgb(242 239 232 / 0.18)" />
+        )}
+        {d?.prop === "bars" && (
+          <g stroke="rgb(242 239 232 / 0.3)" strokeWidth={5} strokeLinecap="round">
+            <line x1={origin.x + (d.a.wrist.x - 0.2) * scale} x2={origin.x + (d.a.wrist.x + 0.2) * scale} y1={origin.y - (d.a.wrist.y - 0.01) * scale} y2={origin.y - (d.a.wrist.y - 0.01) * scale} />
+            <line x1={origin.x + (d.a.wrist.x + 0.18) * scale} x2={origin.x + (d.a.wrist.x + 0.18) * scale} y1={origin.y - (d.a.wrist.y - 0.01) * scale} y2={ground} />
+          </g>
+        )}
+        {d?.prop === "seat" && (
+          <g fill="none" stroke="rgb(242 239 232 / 0.22)" strokeWidth={3}>
+            <path d={`M ${origin.x + (d.a.hip.x - 0.12) * scale} ${ground} V ${origin.y - (d.a.hip.y - 0.05) * scale} H ${origin.x + (d.a.hip.x + 0.16) * scale} V ${ground} M ${origin.x + (d.a.hip.x - 0.12) * scale} ${origin.y - (d.a.hip.y - 0.05) * scale} V ${origin.y - (d.a.hip.y + 0.35) * scale}`} />
+          </g>
+        )}
+        {joints && <Athlete joints={joints} origin={origin} scale={scale} skeleton={skeleton || !!highlight} highlight={highlight ?? null} angleLabel={highlight ? `${Math.round(jointAngle(joints, highlight))}°` : undefined} />}
+        {!joints && (
+          <g>
+            <g transform={`translate(${W / 2 - 40} ${H / 2 - 78})`} fill="none" stroke="rgb(212 255 58 / 0.55)" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
+              <circle cx={40} cy={14} r={12} /><path d="M40 28v52M40 44l-26 18M40 44l26 18M40 80l-18 44M40 80l18 44" />
+            </g>
+            <text x={W / 2} y={H / 2 + 80} textAnchor="middle" fill="var(--color-bone)" fontFamily="var(--font-mono)" fontSize={22} letterSpacing={3}>DÉMONSTRATION EN PRÉPARATION</text>
+            <text x={W / 2} y={H / 2 + 112} textAnchor="middle" fill="var(--color-mute)" fontSize={20}>Suis les consignes pas à pas</text>
+          </g>
+        )}
       </svg>
     </div>
   );

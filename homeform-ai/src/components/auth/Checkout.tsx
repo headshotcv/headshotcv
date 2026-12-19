@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,7 +11,11 @@ import { INCLUDED, PLANS, annualSaving, formatPrice, type PlanId } from "@/confi
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { LocalModeBanner } from "@/components/app/LocalModeBanner";
+import { PageSkeleton } from "@/components/app/Paywall";
 import { cn } from "@/lib/cn";
+import { ValueShowcase } from "./ValueShowcase";
+import { Aurora, Emo, GlowCard } from "@/components/ui/fx";
+import { motion } from "motion/react";
 
 function Inner({ stripeReady }: { stripeReady: boolean }) {
   const sp = useSearchParams();
@@ -25,7 +30,7 @@ function Inner({ stripeReady }: { stripeReady: boolean }) {
   const p = PLANS[plan];
   const s = annualSaving();
 
-  if (loading) return null;
+  if (loading) return <div className="py-10"><PageSkeleton /></div>;
   if (hasAccess(data.subscription)) {
     return (
       <div className="mx-auto max-w-lg py-20 text-center">
@@ -36,6 +41,7 @@ function Inner({ stripeReady }: { stripeReady: boolean }) {
   }
 
   async function pay() {
+    track("checkout_click", { plan });
     setError(null);
     if (!terms || !immediate) return setError("Merci de cocher les deux cases pour continuer.");
     setBusy(true);
@@ -57,19 +63,25 @@ function Inner({ stripeReady }: { stripeReady: boolean }) {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-10 py-10 lg:grid-cols-[1fr_1fr]">
+    <div className="py-10">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} className="max-w-3xl">
+        <p className="eyebrow !text-volt">Étape 3 sur 3 · ton abonnement</p>
+        <h1 className="display mt-3 text-5xl sm:text-7xl">{user?.firstName ? <>{user.firstName}, débloque <span className="text-volt">ton programme</span></> : <>Débloque <span className="text-volt">ton programme</span></>} <Emo>🔓</Emo></h1>
+        <p className="mt-4 text-lg text-bone/70">Tout ce que tu as vu jusqu’ici est construit sur tes réponses. L’abonnement donne accès aux séances guidées, au suivi, à l’analyse vidéo et au coach.</p>
+      </motion.div>
+      <ValueShowcase data={data} />
+    <div id="offre" className="mx-auto mt-16 grid max-w-5xl scroll-mt-10 gap-10 lg:grid-cols-[1fr_1fr]">
       <div>
-        <p className="eyebrow !text-volt">Étape finale</p>
-        <h1 className="display mt-3 text-5xl sm:text-7xl">Ton abonnement</h1>
-        <ul className="mt-8 space-y-3 text-[15px]">
-          {INCLUDED.map((f) => <li key={f} className="flex gap-3"><span className="text-volt">✓</span>{f}</li>)}
+        <h2 className="display text-4xl sm:text-5xl">Ce qui est inclus</h2>
+        <ul className="mt-6 space-y-3 text-[15px]">
+          {INCLUDED.map((f, i) => <motion.li key={f} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-volt/15 text-sm text-volt">✓</span>{f}</motion.li>)}
         </ul>
       </div>
-      <div className="rounded-[24px] border border-line bg-ink-2 p-6 sm:p-8">
+      <GlowCard className="p-6 sm:p-8">
         {cancelled && <p className="mb-4 rounded-xl border border-line p-3 text-sm text-bone/80">Paiement annulé : aucun montant n’a été débité.</p>}
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Formule">
           {(["monthly", "annual"] as PlanId[]).map((id) => (
-            <button key={id} role="radio" aria-checked={plan === id} onClick={() => setPlan(id)} className={cn("focus-ring rounded-2xl border p-4 text-left", plan === id ? "border-volt bg-volt/[0.06]" : "border-line")}>
+            <button key={id} role="radio" aria-checked={plan === id} onClick={() => setPlan(id)} className={cn("focus-ring rounded-2xl border p-4 text-left transition-[border,background,box-shadow,transform] duration-200 hover:-translate-y-0.5", plan === id ? "border-volt bg-volt/[0.08] shadow-[0_0_0_1px_var(--color-volt),0_14px_40px_-18px_rgba(212,255,58,0.55)]" : "border-line hover:border-bone/30")}>
               <span className="block text-sm text-bone/70">{PLANS[id].label}</span>
               <span className="text-2xl font-bold tabular">{formatPrice(PLANS[id].price)}</span>
               <span className="text-sm text-mute"> {PLANS[id].periodShort}</span>
@@ -100,7 +112,8 @@ function Inner({ stripeReady }: { stripeReady: boolean }) {
           </div>
         )}
         <p className="mt-4 text-center text-xs text-mute">Paiement sécurisé par Stripe. HOMEFORM ne stocke jamais tes données bancaires.</p>
-      </div>
+      </GlowCard>
+    </div>
     </div>
   );
 }
@@ -108,9 +121,12 @@ function Inner({ stripeReady }: { stripeReady: boolean }) {
 export function Checkout({ stripeReady }: { stripeReady: boolean }) {
   return (
     <AccountProvider>
-      <LocalModeBanner />
-      <header className="border-b border-line"><div className="wrap flex h-16 items-center"><Logo /></div></header>
-      <main className="wrap"><Inner stripeReady={stripeReady} /></main>
+      <div className="relative min-h-dvh overflow-hidden">
+        <Aurora />
+        <LocalModeBanner />
+        <header className="relative z-10 border-b border-line"><div className="wrap flex h-16 items-center"><Logo /></div></header>
+        <main className="wrap relative z-10"><Inner stripeReady={stripeReady} /></main>
+      </div>
     </AccountProvider>
   );
 }

@@ -8,7 +8,7 @@ import { EMPTY_DATA, type AccountData } from "@/lib/store/types";
 import { sampleAccount } from "./sampleData";
 
 const KEY = "hf_demo_v1";
-const USER = { id: "demo", email: "demo@homeform.local" };
+const USER = { id: "demo", email: "demo@homeform.local", firstName: "Alex" };
 
 function read(): AccountData {
   try { const v = localStorage.getItem(KEY); if (v) return { ...EMPTY_DATA, ...JSON.parse(v) }; } catch { /* */ }
@@ -26,6 +26,7 @@ export const demoRepo: Repo = {
   async currentUser() { return USER; },
   async signUp() { return { user: USER }; },
   async signIn() { return USER; },
+  async signInWithGoogle() { /* demo: no OAuth */ },
   async signOut() { /* no-op */ },
   async load() { return read(); },
   async saveProfile(_u, profile, program) { upd((d) => ({ ...d, profile, program })); },

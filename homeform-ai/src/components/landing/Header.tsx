@@ -8,8 +8,8 @@ import { cn } from "@/lib/cn";
 const LINKS = [
   ["/analyse-video", "Analyse"],
   ["/programmes", "Programmes"],
+  ["/exercices", "Exercices"],
   ["/coach-ia", "Coach IA"],
-  ["/#tarifs", "Tarifs"],
   ["/blog", "Blog"],
 ] as const;
 

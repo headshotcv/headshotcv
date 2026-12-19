@@ -7,6 +7,50 @@ import { clearVideos } from "@/lib/store/videoStore";
 import { PLANS, formatPrice } from "@/config/pricing";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { PageSkeleton, PageTitle } from "../Paywall";
+import { EquipmentDetailsForm, EquipmentPicker } from "@/components/program/EquipmentPicker";
+import { DEFAULT_PROFILE } from "@/components/program/quiz";
+import { generateProgram } from "@/lib/program/generate";
+import { EQUIPMENT, normalizeEquipment, type EquipmentDetails, type EquipmentId } from "@/lib/catalog";
+
+function EquipmentSection() {
+  const { user, data, repo, refresh } = useAccount();
+  const [open, setOpen] = useState(false);
+  const [eq, setEq] = useState<EquipmentId[]>(() => normalizeEquipment(data.profile?.equipment));
+  const [det, setDet] = useState<EquipmentDetails>(() => data.profile?.equipmentDetails ?? {});
+  const [msg, setMsg] = useState<string | null>(null);
+  const current = normalizeEquipment(data.profile?.equipment);
+  async function save() {
+    const profile = { ...(data.profile ?? DEFAULT_PROFILE), equipment: eq, equipmentDetails: det };
+    try {
+      await repo.saveProfile(user!, profile, generateProgram(profile));
+      await refresh();
+      setOpen(false);
+      setMsg("Matériel enregistré. Ton programme a été recalculé ; ton historique est conservé.");
+    } catch (e) { setMsg((e as Error).message); }
+  }
+  return (
+    <section className="rounded-[24px] border border-line p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="eyebrow">Mon matériel</p>
+          <p className="mt-3 text-bone/80">{current.filter((x) => x !== "none").map((x) => EQUIPMENT[x].label).join(", ") || "Aucun matériel : tout se fait au poids du corps."}</p>
+        </div>
+        {!open && <Button variant="outline" size="sm" onClick={() => { setEq(current); setDet(data.profile?.equipmentDetails ?? {}); setOpen(true); setMsg(null); }}>Modifier</Button>}
+      </div>
+      {open && (
+        <div className="mt-6 space-y-8">
+          <EquipmentPicker value={eq} onChange={setEq} />
+          <EquipmentDetailsForm equipment={eq} value={det} onChange={setDet} />
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={save}>Enregistrer et recalculer mon programme</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>
+          </div>
+        </div>
+      )}
+      {msg && <p role="status" className="mt-4 text-sm text-volt">{msg}</p>}
+    </section>
+  );
+}
 
 export function AccountPage() {
   const { user, data, loading, repo, refresh, demo } = useAccount();
@@ -46,6 +90,7 @@ export function AccountPage() {
         )}
         {msg && <p role="alert" className="mt-3 text-sm text-flare">{msg}</p>}
       </section>
+      <EquipmentSection />
       <section className="rounded-[24px] border border-line p-6">
         <p className="eyebrow">Données et confidentialité</p>
         <ul className="mt-3 space-y-2 text-sm text-bone/75">

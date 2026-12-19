@@ -1,4 +1,5 @@
 "use client";
+import { profileOf } from "@/lib/analysis/profiles";
 import type { AnalysisResult, Observation } from "@/lib/analysis/types";
 import { cn } from "@/lib/cn";
 
@@ -8,7 +9,8 @@ const KIND = {
   info: { label: "Observation", cls: "text-bone/70", bar: "bg-bone/40" },
 } as const;
 
-export const EXERCISE_LABEL = { squat: "Squat au poids du corps", pushup: "Pompes" } as const;
+export { EXERCISE_LABEL } from "@/lib/analysis/profiles";
+import { EXERCISE_LABEL } from "@/lib/analysis/profiles";
 
 function fmtT(t: number) {
   const s = Math.max(0, t);
@@ -68,7 +70,7 @@ export function SummaryGrid({ result }: { result: AnalysisResult }) {
   const items = [
     ["Exercice", result.exercise ? EXERCISE_LABEL[result.exercise] : "—"],
     ["Répétitions", String(s.repCount)],
-    [result.exercise === "pushup" ? "Coude · point bas" : "Genou · point bas", s.avgMinAngle !== null ? `${Math.round(s.avgMinAngle)}° moy.` : "—"],
+    [`${(profileOf(result.exercise)?.joint ?? "angle").replace(/^./, (c) => c.toUpperCase())} · point clé`, s.avgMinAngle !== null ? `${Math.round(s.avgMinAngle)}° moy.` : "—"],
     ["Régularité amplitude", s.minAngleSpread !== null ? `± ${s.minAngleSpread}°` : "—"],
     ["Durée / répétition", s.avgRepDuration !== null ? `${s.avgRepDuration} s` : "—"],
     ["Vue", result.view],
@@ -87,14 +89,16 @@ export function SummaryGrid({ result }: { result: AnalysisResult }) {
 
 export function RepTable({ result, onSeek }: { result: AnalysisResult; onSeek?: (t: number) => void }) {
   const sq = result.exercise === "squat";
+  const generic = result.experimental;
+  const joint = profileOf(result.exercise)?.joint ?? "angle";
   return (
     <div className="overflow-x-auto rounded-2xl border border-line">
       <table className="w-full min-w-[480px] text-left text-sm tabular">
         <thead className="font-mono text-[10px] uppercase tracking-[0.12em] text-mute">
           <tr className="border-b border-line">
             <th className="px-4 py-3 font-normal">Rép.</th>
-            <th className="px-4 py-3 font-normal">{sq ? "Genou bas" : "Coude bas"}</th>
-            <th className="px-4 py-3 font-normal">{sq ? "Buste / vert." : "Alignement"}</th>
+            <th className="px-4 py-3 font-normal">{generic ? `${joint} · point clé` : sq ? "Genou bas" : "Coude bas"}</th>
+            <th className="px-4 py-3 font-normal">{generic ? `${joint} · départ` : sq ? "Buste / vert." : "Alignement"}</th>
             <th className="px-4 py-3 font-normal">Descente</th>
             <th className="px-4 py-3 font-normal">Montée</th>
             <th className="px-4 py-3 font-normal" />

@@ -8,3 +8,4 @@ out
 next-env.d.ts
 public/mediapipe
 .vercel
+public/tfjs

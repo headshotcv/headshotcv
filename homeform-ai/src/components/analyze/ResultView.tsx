@@ -35,7 +35,8 @@ export function ResultView({ result, frames, blob, locked = false, unlockSlot }:
           <p className="eyebrow">{new Date(result.createdAt).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}</p>
           <h2 className="display mt-2 text-5xl sm:text-7xl">{result.exercise ? EXERCISE_LABEL[result.exercise] : "Analyse"}</h2>
         </div>
-        {result.status === "uncertain" && <p className="max-w-sm rounded-2xl border border-amber-300/40 bg-amber-300/[0.06] p-3 text-sm text-amber-100">Analyse réalisée avec une fiabilité réduite (angle de caméra ou détection partielle). Lis les observations avec prudence.</p>}
+        {result.experimental ? <p className="max-w-sm rounded-2xl border border-volt/40 bg-volt/[0.06] p-3 text-sm text-bone/90"><span className="font-semibold text-volt">Analyse expérimentale.</span> Ce mouvement est en cours de validation : le comptage et les mesures peuvent être imprécis. Aucune correction n’est affichée sans mesure fiable.</p>
+          : result.status === "uncertain" && <p className="max-w-sm rounded-2xl border border-amber-300/40 bg-amber-300/[0.06] p-3 text-sm text-amber-100">Analyse réalisée avec une fiabilité réduite (angle de caméra ou détection partielle). Lis les observations avec prudence.</p>}
       </div>
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start">
         <div className="space-y-4 lg:sticky lg:top-24">

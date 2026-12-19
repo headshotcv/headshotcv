@@ -1,4 +1,5 @@
 "use client";
+import { profileOf } from "@/lib/analysis/profiles";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { AnalysisResult, PoseFrame } from "@/lib/analysis/types";
 import { SKELETON, sideIdx } from "@/lib/analysis/landmarks";
@@ -44,7 +45,8 @@ export const PoseReplay = forwardRef<PoseReplayHandle, { blob: Blob; frames: Pos
               ctx.beginPath(); ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); ctx.stroke();
             }
             const j = sideIdx(result.side);
-            const key: number[] = result.exercise === "pushup" ? [j.shoulder, j.elbow, j.wrist] : [j.hip, j.knee, j.ankle];
+            const prof = profileOf(result.exercise);
+            const key: number[] = prof ? [...prof.joints(result.side)] : result.exercise === "pushup" ? [j.shoulder, j.elbow, j.wrist] : [j.hip, j.knee, j.ankle];
             for (let i = 11; i < 33; i++) {
               if (lm[i].visibility < 0.4) continue;
               const [x, y] = P(i);

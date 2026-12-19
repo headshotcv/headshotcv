@@ -1,4 +1,5 @@
 "use client";
+import { profileOf } from "@/lib/analysis/profiles";
 import { useEffect, useRef, useState } from "react";
 import type { ExerciseId } from "@/lib/analysis/types";
 import { Button } from "@/components/ui/Button";
@@ -41,8 +42,8 @@ const MAX_REC = 45;
 export function FilmingGuide({ exercise }: { exercise: ExerciseId }) {
   const tips = [
     ["Distance", "2 à 3 m, téléphone posé au sol ou sur un meuble bas."],
-    ["Angle", "De profil (côté), à hauteur de hanche."],
-    ["Cadrage", exercise === "squat" ? "De la tête aux pieds, bras compris, pendant toute la série." : "De la tête aux pieds, mains comprises : place-toi en travers de l'image (format paysage conseillé)."],
+    ["Angle de caméra", profileOf(exercise)?.camera ?? "De profil (côté), à hauteur de hanche."],
+    ["Cadrage", profileOf(exercise)?.framing ?? "De la tête aux pieds, pendant toute la série."],
     ["Lumière", "Lumière devant toi ou sur le côté. Évite le contre-jour."],
     ["Série", "3 à 10 répétitions, à vitesse contrôlée."],
   ];
@@ -167,7 +168,7 @@ export function Capture({ exercise, onVideo }: { exercise: ExerciseId; onVideo: 
           <span><span className="block text-lg font-semibold">Importer une vidéo</span><span className="text-sm text-bone/70">MP4, MOV ou WebM · 3 à 90 s.</span></span>
         </button>
       </div>
-      <input ref={fileInput} type="file" accept="video/*" className="sr-only" aria-label="Importer une vidéo" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={fileInput} type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.3gp,.qt" className="sr-only" aria-label="Importer une vidéo" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={nativeInput} type="file" accept="video/*" capture="environment" className="sr-only" aria-label="Filmer avec l'appareil photo" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
       {err && (
         <div role="alert" className="rounded-2xl border border-flare/40 bg-flare/[0.06] p-4">

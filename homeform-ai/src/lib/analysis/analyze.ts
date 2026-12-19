@@ -1,3 +1,5 @@
+import { analyzeGeneric } from "./generic.ts";
+import { isGeneric } from "./profiles.ts";
 import type { AnalysisResult, ExerciseId, Observation, PoseFrame, RepMetrics, SeriesPoint, VideoMeta } from "./types.ts";
 import { sideIdx } from "./landmarks.ts";
 import { angle, lineDeviation, mean, median, std, toPoint } from "./geometry.ts";
@@ -141,6 +143,7 @@ export interface AnalyzeInput {
 
 /** Full deterministic pipeline: quality → recognition → landmarks → measures → reps → observations. */
 export function analyze({ frames, meta, requestedExercise }: AnalyzeInput): AnalysisResult {
+  if (isGeneric(requestedExercise)) return analyzeGeneric(frames, meta, requestedExercise);
   const aspect = meta.width / meta.height;
   const q = assessQuality(frames, meta);
   const base: AnalysisResult = {

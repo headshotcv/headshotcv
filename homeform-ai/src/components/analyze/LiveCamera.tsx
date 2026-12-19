@@ -3,7 +3,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import type { ExerciseId } from "@/lib/analysis/types";
 import { LiveRepCounter, type LiveState } from "@/lib/analysis/live";
 import { SKELETON } from "@/lib/analysis/landmarks";
-import { detectLive, getLandmarker } from "@/lib/pose/runner";
+import { PROFILES } from "@/lib/analysis/profiles";
+import { detectLive, getEngine, markGpuBroken, markMediapipeBroken, type PoseEngine } from "@/lib/pose/runner";
 import { cn } from "@/lib/cn";
 
 export interface LiveCameraHandle { video: HTMLVideoElement | null; reset: () => void }
@@ -29,14 +30,24 @@ export const LiveCamera = forwardRef<LiveCameraHandle, { stream: MediaStream; ex
       v.parentElement?.parentElement?.scrollIntoView({ behavior: "smooth", block: "center" });
       v.play().catch(() => {});
       let raf = 0, alive = true, lastRun = 0, lastUi = 0;
-      getLandmarker().then((lmk) => {
+      let recovered = 0;
+      const start = (lmk: PoseEngine) => {
         const loop = (now: number) => {
           if (!alive) return;
           raf = requestAnimationFrame(loop);
           if (now - lastRun < 45 || !v.videoWidth || v.readyState < 2) return; // ≈20 fps
           lastRun = now;
           if (!counter.current) { counter.current = new LiveRepCounter(exercise, v.videoWidth / v.videoHeight); t0.current = now; }
-          const lm = detectLive(lmk, v);
+          let lm: ReturnType<typeof detectLive>;
+          try { lm = detectLive(lmk, v); } catch (e) {
+            // GPU delegate crashed (WebGL context lost): switch to CPU once, otherwise give up on live counting
+            cancelAnimationFrame(raf);
+            console.error("[homeform] live pose failed", e);
+            // engine crashed (WebGL context lost…): move to the next engine, up to the WebAssembly one
+            if (recovered < 2 && lmk.kind !== "movenet-wasm") { recovered++; if (lmk.kind === "mediapipe-gpu") markGpuBroken(); else markMediapipeBroken(); getEngine().then((l) => alive && start(l)).catch(() => setModelError(true)); }
+            else setModelError(true);
+            return;
+          }
           const s = counter.current.push((now - t0.current) / 1000, lm);
           // draw (object-cover mapping)
           const c = canvas.current;
@@ -59,7 +70,8 @@ export const LiveCamera = forwardRef<LiveCameraHandle, { stream: MediaStream; ex
           if (now - lastUi > 120) { lastUi = now; setState(s); onState?.(s); }
         };
         raf = requestAnimationFrame(loop);
-      }).catch(() => setModelError(true));
+      };
+      getEngine().then((l) => alive && start(l)).catch(() => setModelError(true));
       return () => { alive = false; cancelAnimationFrame(raf); };
     }, [stream, exercise, onState]);
 
@@ -72,7 +84,7 @@ export const LiveCamera = forwardRef<LiveCameraHandle, { stream: MediaStream; ex
         <div className="pointer-events-none absolute right-3 top-3 rounded-2xl border border-white/10 bg-black/60 px-4 py-2 text-right backdrop-blur" aria-live="polite">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-bone/70">Répétitions</p>
           <p className="display text-5xl tabular text-volt">{state.reps}</p>
-          <p className="font-mono text-[11px] text-bone/80">{state.angle !== null ? `${Math.round(state.angle)}° ${exercise === "squat" ? "genou" : "coude"}` : "—"}</p>
+          <p className="font-mono text-[11px] text-bone/80">{state.angle !== null ? `${Math.round(state.angle)}° ${PROFILES[exercise].joint}` : "—"}</p>
         </div>
         {(state.hint || modelError) && (
           <p className="pointer-events-none absolute inset-x-3 top-24 mx-auto w-fit rounded-full bg-black/70 px-4 py-2 text-center text-sm text-bone backdrop-blur">

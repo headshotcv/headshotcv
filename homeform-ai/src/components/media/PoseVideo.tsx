@@ -89,7 +89,7 @@ export const PoseVideo = forwardRef<PoseVideoHandle, Props>(function PoseVideo({
   }, [track, overlay, objectPosition, showAngle, onFrame, mirror]);
 
   return (
-    <div className={cn("relative overflow-hidden bg-ink-2", className)}>
+    <div className={cn(/(^|\s)absolute(\s|$)/.test(className ?? "") ? "" : "relative", "overflow-hidden bg-ink-2", className)}>
       <div className={cn("absolute inset-0", mirror && "-scale-x-100", mediaClassName)}>
         <VideoLoop ref={vRef} clip={clip} eager={eager} objectPosition={objectPosition} onTime={draw} />
         <canvas ref={cRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />

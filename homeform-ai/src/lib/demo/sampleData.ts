@@ -4,11 +4,11 @@
  * that shows it carries an "Exemple" / "Démo" label.
  */
 import type { AccountData, WorkoutLog } from "@/lib/store/types";
-import { generateProgram } from "@/lib/program/generate";
+import { generateProgram, type Profile } from "@/lib/program/generate";
 import { exampleAnalysis } from "@/lib/analysis/example";
 
 export function sampleAccount(now = new Date("2026-11-20T18:00:00Z")): AccountData {
-  const profile = { goal: "pompes" as const, level: 1 as const, days: 3 as const, minutes: 25 as const, equipment: ["chair" as const, "mat" as const] };
+  const profile: Profile = { goal: "renforcement", level: 1, days: 3, minutes: 30, equipment: ["chair", "mat", "dumbbells-light", "band"], equipmentDetails: { dumbbellKg: [2, 4, 6], dumbbellCount: 2, bandLevels: ["light", "medium"] }, jumps: false, programType: "auto" };
   const program = { ...generateProgram(profile), id: "demo_program", createdAt: "2026-09-28T08:00:00Z" };
   const logs: WorkoutLog[] = [];
   const dayMs = 86400000;
