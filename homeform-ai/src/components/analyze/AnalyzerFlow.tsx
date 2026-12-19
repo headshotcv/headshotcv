@@ -180,7 +180,7 @@ export function AnalyzerFlow({ mode = "public", user, fullAccess = false }: { mo
           />
           <section id="offre" className="scroll-mt-24 border-t border-line pt-12">
             <p className="eyebrow !text-volt">Rapport complet + programme + suivi</p>
-            <h2 className="display mt-3 text-5xl sm:text-7xl">Continue avec HOMEFORM</h2>
+            <h2 className="display mt-3 text-5xl sm:text-7xl">Continue avec MuscleGlow</h2>
             <p className="mt-4 max-w-2xl text-bone/70">Ton analyse est conservée{user ? " dans ton compte" : " dans ce navigateur"}. Après inscription et paiement, elle est rattachée à ton compte avec le rapport complet. Prix et conditions affichés avant tout paiement.</p>
             <div className="mt-10"><PricingCards next="/analyser" /></div>
           </section>

@@ -18,7 +18,7 @@ export const POSTS: Post[] = [
       <h2>Comment progresser</h2>
       <p>Ajoute une à deux répétitions par semaine, ou cinq secondes sur les maintiens. Quand une variante devient facile (par exemple 15 pompes inclinées propres), passe à la variante suivante.</p>
       <h2>Mesurer pour rester motivé</h2>
-      <p>Note tes séances et refais un petit bilan au bout de 4 semaines : maximum de pompes, squats en 60 secondes, temps de planche. Voir les chiffres bouger est le meilleur carburant. C’est exactement ce que fait le <Link href="/programmes">programme HOMEFORM</Link>.</p>
+      <p>Note tes séances et refais un petit bilan au bout de 4 semaines : maximum de pompes, squats en 60 secondes, temps de planche. Voir les chiffres bouger est le meilleur carburant. C’est exactement ce que fait le <Link href="/programmes">programme MuscleGlow</Link>.</p>
       <p className="text-sm text-mute">En cas de douleur, de pathologie ou de doute sur ta santé, demande l’avis d’un professionnel avant de commencer.</p>
     </>),
   },
@@ -45,7 +45,7 @@ export const POSTS: Post[] = [
     date: "2026-11-08", read: "4 min", clip: "terracePushups", pos: "60% 50%",
     body: (<>
       <p>Se filmer est le moyen le plus simple de voir ce qu’on ne sent pas. Encore faut-il que la vidéo montre la bonne chose.</p>
-      <h2>Filmer de profil</h2><p>De face, un genou ou un coude fléchi paraît moins fléchi qu’il ne l’est. De profil, les angles sont lisibles. C’est aussi l’angle qu’utilise l’analyse HOMEFORM.</p>
+      <h2>Filmer de profil</h2><p>De face, un genou ou un coude fléchi paraît moins fléchi qu’il ne l’est. De profil, les angles sont lisibles. C’est aussi l’angle qu’utilise l’analyse MuscleGlow.</p>
       <h2>Tout le corps dans le cadre</h2><p>Recule jusqu’à voir ta tête, tes mains et tes pieds pendant toute la série, y compris au point bas.</p>
       <h2>La lumière</h2><p>Une fenêtre derrière toi transforme ta silhouette en ombre. Place la source de lumière devant ou sur le côté.</p>
       <h2>Une série courte</h2><p>3 à 10 répétitions suffisent. Au-delà, la fatigue change la technique : c’est intéressant, mais analyse-le séparément.</p>

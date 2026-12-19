@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Checkout } from "@/components/auth/Checkout";
-import { isStripeConfigured } from "@/lib/stripe/server";
+import { isWhopConfigured } from "@/lib/whop/server";
 export const metadata = { title: "Abonnement" };
 export default function Page() {
-  return <Suspense><Checkout stripeReady={isStripeConfigured} /></Suspense>;
+  return <Suspense><Checkout paymentReady={isWhopConfigured} /></Suspense>;
 }

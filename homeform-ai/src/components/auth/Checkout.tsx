@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AccountProvider, useAccount } from "@/lib/store/AccountProvider";
 import { hasAccess } from "@/lib/store/types";
 import { repo } from "@/lib/store/repo";
+import { useClaimDraft } from "@/lib/store/useClaimDraft";
 import { allowDevUnlock } from "@/lib/supabase/config";
 import { INCLUDED, PLANS, annualSaving, formatPrice, type PlanId } from "@/config/pricing";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +18,8 @@ import { ValueShowcase } from "./ValueShowcase";
 import { Aurora, Emo, GlowCard } from "@/components/ui/fx";
 import { motion } from "motion/react";
 
-function Inner({ stripeReady }: { stripeReady: boolean }) {
+function Inner({ paymentReady }: { paymentReady: boolean }) {
+  useClaimDraft();
   const sp = useSearchParams();
   const router = useRouter();
   const { user, data, loading, refresh } = useAccount();
@@ -103,29 +105,29 @@ function Inner({ stripeReady }: { stripeReady: boolean }) {
           <span>Je demande l’accès immédiat au service. Je peux me rétracter sous 14 jours ; dans ce cas, un montant proportionnel à la période déjà utilisée pourra être retenu.</span>
         </label>
         {error && <p role="alert" className="mt-4 rounded-xl border border-flare/40 p-3 text-sm text-flare">{error}</p>}
-        {stripeReady ? (
-          <Button size="lg" arrow className="mt-6 w-full" disabled={busy} onClick={pay}>{busy ? "Redirection…" : `Payer ${formatPrice(p.price)} avec Stripe`}</Button>
+        {paymentReady ? (
+          <Button size="lg" arrow className="mt-6 w-full" disabled={busy} onClick={pay}>{busy ? "Redirection…" : `Payer ${formatPrice(p.price)}`}</Button>
         ) : (
           <div className="mt-6 space-y-3">
             <p className="rounded-xl border border-amber-300/40 bg-amber-300/[0.06] p-3 text-sm text-amber-100">Le paiement n’est pas encore configuré sur ce site. Aucun paiement ne peut être effectué.</p>
             {allowDevUnlock && <Button variant="outline" className="w-full" onClick={devUnlock}>Mode développement : activer un accès de test (gratuit)</Button>}
           </div>
         )}
-        <p className="mt-4 text-center text-xs text-mute">Paiement sécurisé par Stripe. HOMEFORM ne stocke jamais tes données bancaires.</p>
+        <p className="mt-4 text-center text-xs text-mute">Paiement sécurisé par Whop. MuscleGlow ne stocke jamais tes données bancaires.</p>
       </GlowCard>
     </div>
     </div>
   );
 }
 
-export function Checkout({ stripeReady }: { stripeReady: boolean }) {
+export function Checkout({ paymentReady }: { paymentReady: boolean }) {
   return (
     <AccountProvider>
       <div className="relative min-h-dvh overflow-hidden">
         <Aurora />
         <LocalModeBanner />
         <header className="relative z-10 border-b border-line"><div className="wrap flex h-16 items-center"><Logo /></div></header>
-        <main className="wrap relative z-10"><Inner stripeReady={stripeReady} /></main>
+        <main className="wrap relative z-10"><Inner paymentReady={paymentReady} /></main>
       </div>
     </AccountProvider>
   );

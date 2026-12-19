@@ -120,7 +120,7 @@ export function FunnelDemo({ profile, program, onDone }: { profile: Profile; pro
   return (
     <div>
       <p className="eyebrow !text-volt">Démonstration</p>
-      <h2 className="display mt-2 text-5xl sm:text-6xl">HomeForm AI en 30 secondes</h2>
+      <h2 className="display mt-2 text-5xl sm:text-6xl">MuscleGlow en 30 secondes</h2>
       <div className="mt-6 grid grid-cols-3 gap-1 rounded-full border border-line p-1 text-sm" role="tablist">
         {tabs.map((t, i) => <button key={t} role="tab" aria-selected={tab === i} onClick={() => go(i)} className={cn("focus-ring rounded-full px-2 py-2", tab === i ? "bg-volt font-semibold text-ink" : "text-bone/70")}>{t}</button>)}
       </div>
@@ -331,7 +331,7 @@ export function FunnelResult({ profile, program, a, onStart, onTryFree, onRestar
       </div>
 
       <section>
-        <h2 className="eyebrow">Ce que HomeForm AI fera pour toi</h2>
+        <h2 className="eyebrow">Ce que MuscleGlow fera pour toi</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">{features.map(([t, d]) => <div key={t} className="rounded-2xl border border-line p-4"><p className="font-semibold text-volt">{t}</p><p className="mt-1 text-sm text-bone/75">{d}</p></div>)}</div>
       </section>
 

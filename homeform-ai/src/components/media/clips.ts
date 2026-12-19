@@ -1,7 +1,7 @@
 /**
  * Stock clips (Mixkit Free License — commercial use allowed, no redistribution as standalone files).
  * Files are re-encoded in /public/media/v. Pose tracks in /public/media/poses were computed by running
- * the same MediaPipe model + HOMEFORM analysis engine on these clips.
+ * the same MediaPipe model + MuscleGlow analysis engine on these clips.
  */
 export const CLIPS = {
   livingPushups: { id: "15080", alt: "Femme faisant des pompes sur le tapis de son salon", pose: true },

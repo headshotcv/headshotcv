@@ -3,7 +3,7 @@ import { MarketingShell, PageHero } from "@/components/marketing/MarketingShell"
 import { CHECKPOINTS } from "@/components/marketing/checkpoints";
 import { AnalysisShowcase } from "@/components/landing/AnalysisShowcase";
 
-export const metadata = { title: "Analyse vidéo du squat et des pompes", description: "Ce que l’analyse vidéo HOMEFORM mesure sur ton squat et tes pompes, comment elle fonctionne et quand elle refuse de conclure." };
+export const metadata = { title: "Analyse vidéo du squat et des pompes", description: "Ce que l’analyse vidéo MuscleGlow mesure sur ton squat et tes pompes, comment elle fonctionne et quand elle refuse de conclure." };
 
 const STEPS = [
   ["Filme", "Téléphone posé à 2–3 m, de profil, corps entier dans le cadre. Les répétitions sont comptées en direct pendant que tu filmes."],

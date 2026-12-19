@@ -1,9 +1,9 @@
-# HOMEFORM AI — coaching de musculation à domicile avec analyse vidéo
+# MuscleGlow — coaching de musculation à domicile avec analyse vidéo
 
 > « Filme ton mouvement. Améliore ta technique. Progresse chez toi. »
 > Nom de travail, à vérifier avant dépôt.
 
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Motion · MediaPipe Pose Landmarker · Supabase · Stripe · Claude API.
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Motion · MediaPipe Pose Landmarker · Supabase · Whop · Claude API.
 
 ## Démarrer
 
@@ -29,7 +29,7 @@ Sans variables Supabase, l’app tourne en **mode local** (comptes et données d
 | Rapport : répétitions, angles au point bas, alignement, tempo, régularité, moments clés cliquables, revue vidéo avec squelette, limites | ✅ |
 | Aperçu gratuit (1 observation complète, les autres réelles mais verrouillées) | ✅ |
 | Comptes / RLS / routes privées (middleware) | ✅ Supabase, ou mode local |
-| Stripe Checkout, webhook, portail client, résiliation | ✅ code prêt — à tester avec vos clés |
+| Paiement Whop, webhook, gestion et résiliation | ✅ code prêt — à tester avec vos clés |
 | Programme 4 semaines généré selon objectif/niveau/temps/matériel, 20 exercices avec instructions et variante plus facile | ✅ |
 | Séance guidée (séries, chrono, repos, saisie des répétitions) → progression | ✅ |
 | Progression : séances/semaine, heatmap de régularité, courbe de répétitions, objectifs, historique | ✅ |
@@ -62,9 +62,9 @@ Vidéo (jamais envoyée au serveur)
 
 ## Mise en production
 
-1. **Supabase** : créer un projet (région UE), exécuter `supabase/migrations/0001_init.sql` puis `0002_motivation.sql`, renseigner les 3 variables. Configurer l’URL de redirection `https://<domaine>/auth/callback`.
-2. **Stripe** : créer 2 prix récurrents (9,90 €/mois, 59,90 €/an) → `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_ANNUAL`, webhook `https://<domaine>/api/stripe/webhook` (événements `checkout.session.completed`, `customer.subscription.*`), activer le portail client. Les prix affichés sont dans `src/config/pricing.ts`.
-3. **Coach** : `ANTHROPIC_API_KEY` (serveur uniquement). Modèle par défaut `claude-opus-5-5` (effort bas), modifiable via `COACH_MODEL`. Remplacer la limitation de débit en mémoire par un store partagé.
+1. **Supabase** : créer un projet (région UE), exécuter dans l’ordre les fichiers `supabase/migrations/0001` à `0005`, renseigner les 3 variables. Configurer l’URL de redirection `https://<domaine>/auth/callback`.
+2. **Whop** : créer un produit avec 2 plans récurrents (9,90 €/mois, 59,90 €/an) → `WHOP_PLAN_MONTHLY` / `WHOP_PLAN_ANNUAL`, et un webhook `https://<domaine>/api/whop/webhook` (événements `membership.*` et `payment.succeeded`). `WHOP_ENVIRONMENT=sandbox` pour les tests ; la sandbox est refusée sur le site de production. Les prix affichés sont dans `src/config/pricing.ts`.
+3. **Coach** : `ANTHROPIC_API_KEY` (serveur uniquement). Modèle par défaut `claude-opus-5-5` (effort bas), modifiable via `COACH_MODEL`. Quota : 50 messages par abonné et par jour, compté en base.
 4. **Vercel** : importer le dossier `homeform-ai`, ajouter les variables, déployer. `NEXT_PUBLIC_ALLOW_DEV_UNLOCK` doit rester vide.
 5. Compléter les mentions `[À COMPLÉTER]` et faire relire CGV/confidentialité par un juriste.
 
@@ -96,6 +96,6 @@ src/
     pose/              extraction MediaPipe dans le navigateur
     program/           bibliothèque d'exercices + générateur
     store/             dépôts local / Supabase, brouillon du funnel, vidéos locales (IndexedDB)
-    stripe/ supabase/ coach/ demo/
+    whop/ supabase/ coach/ demo/
 supabase/migrations/   schéma + RLS
 ```

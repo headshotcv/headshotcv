@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ExerciseId } from "@/lib/analysis/types";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { LiveCamera } from "./LiveCamera";
+import { LiveCamera, type LiveCameraHandle } from "./LiveCamera";
 
 type CamError = { title: string; detail: string };
 
@@ -68,11 +68,13 @@ export function Capture({ exercise, onVideo }: { exercise: ExerciseId; onVideo: 
   const [rec, setRec] = useState<{ start: number; elapsed: number } | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
+  const live = useRef<LiveCameraHandle>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const fileInput = useRef<HTMLInputElement>(null);
   const nativeInput = useRef<HTMLInputElement>(null);
 
-  const stop = () => { stream?.getTracks().forEach((t) => t.stop()); setStream(null); };
-  useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream]);
+  const stop = () => { clearInterval(timer.current); stream?.getTracks().forEach((t) => t.stop()); setStream(null); };
+  useEffect(() => () => { clearInterval(timer.current); stream?.getTracks().forEach((t) => t.stop()); }, [stream]);
 
   async function openCamera(f = facing) {
     setErr(null);
@@ -98,11 +100,13 @@ export function Capture({ exercise, onVideo }: { exercise: ExerciseId; onVideo: 
     if (!stream) return;
     let n = 5;
     setCountdown(n);
-    const id = setInterval(() => {
+    clearInterval(timer.current);
+    timer.current = setInterval(() => {
       n -= 1;
       if (n > 0) { setCountdown(n); return; }
-      clearInterval(id);
+      clearInterval(timer.current);
       setCountdown(null);
+      live.current?.reset(); // only count what is recorded
       const mime = pickMime() || undefined;
       const r = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4_000_000 } : undefined);
       chunks.current = [];
@@ -135,7 +139,7 @@ export function Capture({ exercise, onVideo }: { exercise: ExerciseId; onVideo: 
 
   if (mode === "camera" && stream) {
     return (
-      <LiveCamera stream={stream} exercise={exercise} mirror={facing === "user"} className="aspect-[3/4] rounded-[24px] border border-line sm:aspect-video">
+      <LiveCamera ref={live} stream={stream} exercise={exercise} mirror={facing === "user"} className="aspect-[3/4] rounded-[24px] border border-line sm:aspect-video">
         <div className="pointer-events-none absolute inset-5 rounded-2xl border-2 border-dashed border-volt/40" />
         {countdown !== null && <div className="absolute inset-0 flex items-center justify-center bg-black/40"><span className="display text-[160px] text-volt">{countdown}</span></div>}
         {rec && <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 font-mono text-xs"><span className="h-2 w-2 animate-pulse rounded-full bg-flare" />REC {rec.elapsed.toFixed(0)} s / {MAX_REC}</span>}
@@ -146,7 +150,7 @@ export function Capture({ exercise, onVideo }: { exercise: ExerciseId; onVideo: 
           ) : (
             <button onClick={() => recorder.current?.stop()} aria-label="Arrêter l'enregistrement" className="focus-ring flex h-16 w-16 items-center justify-center rounded-full border-4 border-bone"><span className="h-7 w-7 rounded-md bg-flare" /></button>
           )}
-          <Button variant="outline" size="sm" disabled={!!rec} onClick={() => { const f = facing === "user" ? "environment" : "user"; setFacing(f); openCamera(f); }}>Retourner</Button>
+          <Button variant="outline" size="sm" disabled={!!rec || countdown !== null} onClick={() => { const f = facing === "user" ? "environment" : "user"; setFacing(f); openCamera(f); }}>Retourner</Button>
         </div>
       </LiveCamera>
     );

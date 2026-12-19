@@ -1,9 +1,8 @@
 export const SITE = {
-  name: "HOMEFORM",
-  suffix: "AI",
+  name: "MuscleGlow",
   tagline: "Filme ton mouvement. Améliore ta technique. Progresse chez toi.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  contactEmail: "contact@homeform.example", // [À COMPLÉTER]
+  contactEmail: "contact@muscleglow.fr",
   company: {
     legalName: "[Raison sociale — À COMPLÉTER]",
     form: "[Forme juridique et capital — À COMPLÉTER]",

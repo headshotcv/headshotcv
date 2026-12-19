@@ -22,7 +22,7 @@ export function PricingCards({ next = "/analyser" }: { next?: string }) {
       </div>
       <div className="relative overflow-hidden rounded-[24px] border border-volt/40 bg-gradient-to-b from-volt/[0.07] to-transparent p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="eyebrow !text-volt">HOMEFORM complet</p>
+          <p className="eyebrow !text-volt">MuscleGlow complet</p>
           <div className="flex rounded-full border border-line p-1 text-sm" role="radiogroup" aria-label="Période de facturation">
             {(["monthly", "annual"] as PlanId[]).map((id) => (
               <button key={id} role="radio" aria-checked={plan === id} onClick={() => setPlan(id)} className={cn("focus-ring rounded-full px-4 py-1.5 transition-colors", plan === id ? "bg-bone text-ink" : "text-bone/70")}>{PLANS[id].label}</button>
@@ -40,7 +40,7 @@ export function PricingCards({ next = "/analyser" }: { next?: string }) {
           {INCLUDED.map((f) => <li key={f} className="flex gap-3"><svg viewBox="0 0 12 12" className="mt-1 h-3.5 w-3.5 shrink-0 text-volt"><path d="M2 6l3 3 5-6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{f}</li>)}
         </ul>
         <ButtonLink href={`/inscription?plan=${plan}&next=/abonnement`} size="lg" arrow className="mt-8 w-full sm:w-auto">Choisir l’offre {p.label.toLowerCase()}</ButtonLink>
-        <p className="mt-4 text-xs leading-relaxed text-mute">{p.renewal} Paiement sécurisé par Stripe. Prix TTC.</p>
+        <p className="mt-4 text-xs leading-relaxed text-mute">{p.renewal} Paiement sécurisé par Whop. Prix TTC.</p>
       </div>
     </div>
   );

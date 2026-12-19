@@ -8,11 +8,12 @@ import { segmentReps } from "./reps.ts";
 import { classifyExercise, estimateView, pickSide, stanceSpread, torsoInclination } from "./classify.ts";
 import { assessQuality, REJECTION_TEXT } from "./quality.ts";
 import { THRESHOLDS as T } from "./thresholds.ts";
+import { heightOnlyReps, shoulderHeight } from "./pushup.ts";
 
 const BASE_LIMITATIONS = [
   "Les angles sont estimés en 2D à partir de la vidéo : ils dépendent de l'angle de la caméra et peuvent s'écarter de quelques degrés de la réalité.",
   "L'analyse décrit uniquement ce qui est visible (positions, amplitude, rythme). Elle ne mesure ni la force, ni la douleur, ni l'activation musculaire.",
-  "HOMEFORM ne détecte pas de blessure et ne pose aucun diagnostic. En cas de douleur, arrête l'exercice et consulte un professionnel de santé.",
+  "MuscleGlow ne détecte pas de blessure et ne pose aucun diagnostic. En cas de douleur, arrête l'exercice et consulte un professionnel de santé.",
   "Les seuils utilisés sont indicatifs et en cours de validation avec des professionnels qualifiés.",
 ];
 
@@ -182,6 +183,8 @@ export function analyze({ frames, meta, requestedExercise }: AnalyzeInput): Anal
   const times = frames.map((f) => f.t);
   const windows = segmentReps(primary, times, { minRange: exercise === "squat" ? T.squat.minRange : T.pushup.minRange });
 
+  const unseen = exercise === "pushup" ? heightOnlyReps(windows, frames.map((f) => shoulderHeight(f.landmarks, aspect)), times).length : 0;
+
   const series: SeriesPoint[] = frames.map((f, i) => ({ t: r1(f.t * 10) / 10, angle: primary[i] === null ? null : r1(primary[i]!) }));
   const orientation = {
     id: "orientation" as const,
@@ -219,6 +222,7 @@ export function analyze({ frames, meta, requestedExercise }: AnalyzeInput): Anal
   const secs = reps.map((r) => r.secondary).filter((x) => !Number.isNaN(x));
   const lowConfidence = view === "face" || q.detectionRate < 0.8 || confidence < 0.8;
   const limitations = [...BASE_LIMITATIONS];
+  if (unseen) limitations.unshift(`${unseen} répétition${unseen > 1 ? "s ont été comptées" : " a été comptée"} grâce au mouvement des épaules, car le coude n'était pas assez visible. ${unseen > 1 ? "Elles ne sont" : "Elle n'est"} pas prise${unseen > 1 ? "s" : ""} en compte dans les mesures d'angle.`);
   if (view !== "profil") limitations.unshift("La vidéo n'est pas filmée de profil : les angles de flexion mesurés sont moins fiables. Pour une analyse plus précise, filme-toi de côté.");
 
   return {
@@ -232,7 +236,7 @@ export function analyze({ frames, meta, requestedExercise }: AnalyzeInput): Anal
     quality,
     reps,
     summary: {
-      repCount: reps.length,
+      repCount: reps.length + unseen,
       avgMinAngle: r1(mean(mins)),
       minAngleSpread: reps.length > 1 ? r1(std(mins)) : null,
       avgRepDuration: r1(mean(durs)),

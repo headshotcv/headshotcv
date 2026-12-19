@@ -1,11 +1,10 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { AccountProvider, useAccount } from "@/lib/store/AccountProvider";
 import { hasAccess } from "@/lib/store/types";
-import { claimDraft } from "@/lib/store/claim";
-import { getDraftProfile } from "@/lib/store/draft";
+import { useClaimDraft } from "@/lib/store/useClaimDraft";
 import { GOALS, PROGRAM_TYPES } from "@/lib/program/generate";
 import { schedule, WEEKDAY_SHORT } from "@/lib/program/schedule";
 import { CATEGORIES, getExercise } from "@/lib/catalog";
@@ -41,20 +40,15 @@ function Burst() {
 const up = (d = 0) => ({ initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-40px" }, transition: { duration: 0.7, delay: d, ease: [0.16, 1, 0.3, 1] as const } });
 
 function Inner() {
-  const { user, data, loading, refresh } = useAccount();
-  const [claimed, setClaimed] = useState(false);
+  const { user, data, loading } = useAccount();
+  const claimed = useClaimDraft();
   const once = useRef(false);
 
-  // Attach the funnel answers after e-mail OR Google sign-up (the draft is still in this browser).
   useEffect(() => {
-    if (loading || !user || once.current) return;
+    if (!claimed || !user || once.current) return;
     once.current = true;
-    (async () => {
-      if (getDraftProfile() && !data.program) { await claimDraft(user); await refresh(); }
-      setClaimed(true);
-      track("welcome_view", { has_program: !!getDraftProfile() || !!data.program });
-    })();
-  }, [loading, user, data.program, refresh]);
+    track("welcome_view", { has_program: !!data.program });
+  }, [claimed, user, data.program]);
 
   const days = useMemo(() => schedule(data, new Date(), 14), [data]);
   if (loading || !claimed) return <div className="wrap py-16"><PageSkeleton /></div>;

@@ -1,4 +1,4 @@
--- HOMEFORM AI — schéma initial. Toutes les tables sont protégées par RLS :
+-- MuscleGlow — schéma initial. Toutes les tables sont protégées par RLS :
 -- un utilisateur ne voit et ne modifie que ses propres lignes. Les abonnements
 -- sont écrits uniquement par le webhook Stripe (clé service role, côté serveur).
 

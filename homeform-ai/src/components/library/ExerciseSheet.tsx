@@ -140,7 +140,7 @@ export function ExerciseSheet({ exercise: e, hrefBase, history, analyseHref }: {
           </Block>
         </div>
       </div>
-      <p className="mt-8 text-xs text-mute">Démonstration animée originale HOMEFORM. Ces consignes ne remplacent pas l’avis d’un professionnel de santé ; en cas de douleur, arrête l’exercice.</p>
+      <p className="mt-8 text-xs text-mute">Démonstration animée originale MuscleGlow. Ces consignes ne remplacent pas l’avis d’un professionnel de santé ; en cas de douleur, arrête l’exercice.</p>
     </article>
   );
 }

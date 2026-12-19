@@ -8,7 +8,7 @@ import { claimDraft } from "@/lib/store/claim";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/Button";
 import { getPendingAnalysis } from "@/lib/store/draft";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { googleEnabled, isSupabaseConfigured } from "@/lib/supabase/config";
 import { cn } from "@/lib/cn";
 
 function safeNext(n: string | null, fallback: string) {
@@ -125,8 +125,10 @@ export function AuthForm({ kind }: { kind: "signup" | "signin" }) {
   const pwS = strength(password);
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
+      {sp.get("erreur") === "lien" && <p role="alert" className="rounded-2xl border border-amber-300/40 bg-amber-300/[0.06] p-4 text-sm text-amber-100">Ce lien a déjà servi, a expiré ou a été ouvert dans un autre navigateur. Si tu viens de confirmer ton e-mail, connecte-toi simplement ci-dessous.</p>}
       {kind === "signup" && hasPending && <p className="rounded-2xl border border-volt/30 bg-volt/[0.06] p-4 text-sm"><span aria-hidden>🎥 </span>Ton analyse vidéo sera rattachée à ton compte.</p>}
 
+      {googleEnabled && <>
       <button type="button" onClick={google} disabled={!!busy} aria-describedby={!isSupabaseConfigured ? "google-note" : undefined}
         className="focus-ring flex min-h-13 w-full items-center justify-center gap-3 rounded-2xl border border-line bg-bone px-4 py-3.5 font-semibold text-ink transition-[transform,background] hover:bg-white active:scale-[0.99] disabled:opacity-60">
         <GoogleG className="h-5 w-5" />{busy === "google" ? "Redirection vers Google…" : "Continuer avec Google"}
@@ -134,6 +136,7 @@ export function AuthForm({ kind }: { kind: "signup" | "signin" }) {
       {!isSupabaseConfigured && <p id="google-note" className="text-center text-xs text-mute">Connexion Google active dès la configuration de Supabase.</p>}
 
       <div className="flex items-center gap-3 py-1 text-xs uppercase tracking-[0.14em] text-mute"><span className="h-px flex-1 bg-line" />ou par e-mail<span className="h-px flex-1 bg-line" /></div>
+      </>}
 
       {kind === "signup" && (
         <Field id="firstName" label="Prénom" error={errors.firstName}>

@@ -71,7 +71,7 @@ export const TITLES: Record<QKey, string> = {
   technique: "Sur quels mouvements veux-tu des corrections ?",
   jumps: "Les exercices avec sauts, ça te va ?",
   optional: "Des zones à ménager ?",
-  expectations: "Qu’attends-tu de HomeForm AI ?",
+  expectations: "Qu’attends-tu de MuscleGlow ?",
 };
 
 export const SUBTITLES: Partial<Record<QKey, string>> = {

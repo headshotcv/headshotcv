@@ -16,7 +16,7 @@ export function segmentReps(
   times: number[],
   opts: { minRange?: number; hi?: number; lo?: number; minRepSeconds?: number } = {},
 ): RepWindow[] {
-  const { minRange = 30, hi = 0.8, lo = 0.55, minRepSeconds = 0.6 } = opts;
+  const { minRange = 30, hi = 0.7, lo = 0.55, minRepSeconds = 0.6 } = opts;
   const valid = signal.filter((x): x is number => x !== null);
   if (valid.length < 10) return [];
   const top = percentile(valid, 95);

@@ -8,9 +8,10 @@ export async function GET(req: NextRequest) {
   const code = url.searchParams.get("code");
   const nextParam = url.searchParams.get("next") ?? "/bienvenue";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/app";
-  if (isSupabaseConfigured && code) {
-    const sb = await supabaseServer();
-    await sb.auth.exchangeCodeForSession(code);
+  if (isSupabaseConfigured) {
+    // the link works once, and only in the browser that asked for it
+    const failed = code ? (await (await supabaseServer()).auth.exchangeCodeForSession(code)).error : url.searchParams.has("error");
+    if (failed) return NextResponse.redirect(new URL(`/connexion?erreur=lien&next=${encodeURIComponent(next)}`, url.origin));
   }
   return NextResponse.redirect(new URL(next, url.origin));
 }

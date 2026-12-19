@@ -47,7 +47,7 @@ export function useAnalysisJob() {
       track("analysis_done", { exercise, status: result.status, reps: result.reps?.length ?? 0, engine, seconds: Math.round(meta.duration) });
     } catch (e) {
       if ((e as Error).name === "AbortError") { setState({ phase: "idle" }); return; }
-      console.error("[homeform] analysis failed", e);
+      console.error("[muscleglow] analysis failed", e);
       track("analysis_error", { exercise, code: e instanceof PoseError ? e.code : (e as Error)?.name || "unknown" });
       if (e instanceof PoseError) setState({ phase: "error", message: e.message, advice: e.advice });
       else setState({ phase: "error", message: REJECTION_TEXT.processing_error.message, advice: `${REJECTION_TEXT.processing_error.advice} (réf. : ${(e as Error)?.name || "inconnue"})` });

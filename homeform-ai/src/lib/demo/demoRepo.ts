@@ -8,7 +8,7 @@ import { EMPTY_DATA, type AccountData } from "@/lib/store/types";
 import { sampleAccount } from "./sampleData";
 
 const KEY = "hf_demo_v1";
-const USER = { id: "demo", email: "demo@homeform.local", firstName: "Alex" };
+const USER = { id: "demo", email: "demo@muscleglow.local", firstName: "Alex" };
 
 function read(): AccountData {
   try { const v = localStorage.getItem(KEY); if (v) return { ...EMPTY_DATA, ...JSON.parse(v) }; } catch { /* */ }

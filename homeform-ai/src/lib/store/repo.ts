@@ -156,7 +156,7 @@ const supabaseRepo: Repo = {
   async completeChallenge(user, c) { const d = await this.load(user); check(await sb().from("profiles").upsert({ id: user.id, challenges: [...d.challenges.filter((x) => x.date !== c.date || x.id !== c.id), c].slice(-400) })); },
   async deleteAccount() {
     const r = await fetch("/api/account", { method: "DELETE" });
-    if (!r.ok) throw new Error("La suppression du compte a échoué. Contacte le support.");
+    if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? "La suppression du compte a échoué. Contacte le support.");
     await sb().auth.signOut();
   },
 };

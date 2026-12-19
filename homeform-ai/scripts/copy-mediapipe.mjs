@@ -11,5 +11,5 @@ for (const [src, dest, files] of jobs) {
   if (!existsSync(src)) continue;
   mkdirSync(dest, { recursive: true });
   for (const f of files) copyFileSync(`${src}/${f}`, `${dest}/${f}`);
-  console.log("[homeform] copied", files.length, "files to", dest);
+  console.log("[muscleglow] copied", files.length, "files to", dest);
 }

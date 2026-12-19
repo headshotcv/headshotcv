@@ -1,6 +1,7 @@
 "use client";
 /** New dashboard sections: today's workout, calendar, subscription, settings. Real data only. */
 import { useMemo, useState } from "react";
+import { SubscriptionActions } from "../SubscriptionActions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -195,11 +196,6 @@ export function SubscriptionPage() {
   if (loading) return <PageSkeleton />;
   const s = data.subscription;
   const on = hasAccess(s);
-  async function portal() {
-    const r = await fetch("/api/billing-portal", { method: "POST" });
-    const j = await r.json();
-    if (r.ok) window.location.href = j.url; else setMsg(j.error);
-  }
   return (
     <div className="max-w-4xl space-y-6">
       <PageTitle eyebrow="Compte" title="Mon abonnement" />
@@ -212,14 +208,14 @@ export function SubscriptionPage() {
               <p className="mt-2 text-2xl font-semibold">{s.status === "dev" ? "Accès de test (développement)" : `${s.plan ? PLANS[s.plan].label : "Actif"}${s.plan ? ` · ${formatPrice(PLANS[s.plan].price)} ${PLANS[s.plan].period}` : ""}`}</p>
               {s.currentPeriodEnd && <p className="mt-1 text-sm text-bone/70">{s.cancelAtPeriodEnd ? "Se termine le" : "Prochain renouvellement le"} {new Date(s.currentPeriodEnd).toLocaleDateString("fr-FR", { dateStyle: "long" })}</p>}
               <div className="mt-4 flex flex-wrap gap-2">
-                {s.status !== "dev" && <Button variant="outline" size="sm" onClick={portal}>Gérer, changer ou résilier</Button>}
+                {s.status !== "dev" && <SubscriptionActions />}
                 {s.status === "dev" && !demo && <Button variant="outline" size="sm" onClick={async () => { await repo.setDevSubscription(user!, { status: "none" }); await refresh(); }}>Désactiver l’accès de test</Button>}
               </div>
             </>
           ) : (
             <>
               <p className="mt-2 text-bone/75">{s.status === "past_due" ? "Paiement en échec : mets à jour ton moyen de paiement." : s.status === "canceled" ? "Abonnement résilié." : "Aucun abonnement actif."}</p>
-              <div className="mt-4">{s.status === "past_due" ? <Button size="sm" onClick={portal}>Mettre à jour</Button> : <ButtonLink href="/abonnement" arrow>Voir les offres</ButtonLink>}</div>
+              <div className="mt-4">{s.status === "past_due" ? <SubscriptionActions /> : <ButtonLink href="/abonnement" arrow>Voir les offres</ButtonLink>}</div>
             </>
           )}
           {msg && <p role="alert" className="mt-3 text-sm text-flare">{msg}</p>}
@@ -229,7 +225,7 @@ export function SubscriptionPage() {
         <p className="eyebrow">Inclus dans l’abonnement</p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">{INCLUDED.map((f) => <li key={f} className="flex gap-3 text-sm"><span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs", on ? "bg-volt text-ink" : "bg-volt/15 text-volt")}>✓</span>{f}</li>)}</ul>
       </GlowCard>
-      <p className="text-xs text-mute">Paiements gérés par Stripe. Factures et moyen de paiement accessibles depuis « Gérer ». Résiliation à tout moment, effet à la fin de la période en cours.</p>
+      <p className="text-xs text-mute">Paiements gérés par Whop. Factures et moyen de paiement accessibles depuis « Paiement et factures ». Résiliation à tout moment, effet à la fin de la période en cours.</p>
     </div>
   );
 }
@@ -244,7 +240,7 @@ export function SettingsPage() {
   function exportData() {
     const blob = new Blob([JSON.stringify({ user, ...data }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "homeform-mes-donnees.json"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "muscleglow-mes-donnees.json"; a.click();
   }
   return (
     <div className="max-w-3xl space-y-6">

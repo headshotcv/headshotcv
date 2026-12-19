@@ -16,7 +16,7 @@ export async function supabaseServer() {
   });
 }
 
-/** Service-role client — server only, bypasses RLS. Used by the Stripe webhook. */
+/** Service-role client — server only, bypasses RLS. Used by the Whop webhook. */
 export function supabaseAdmin() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY manquante");

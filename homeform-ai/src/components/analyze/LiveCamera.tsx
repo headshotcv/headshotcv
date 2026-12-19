@@ -42,7 +42,7 @@ export const LiveCamera = forwardRef<LiveCameraHandle, { stream: MediaStream; ex
           try { lm = detectLive(lmk, v); } catch (e) {
             // GPU delegate crashed (WebGL context lost): switch to CPU once, otherwise give up on live counting
             cancelAnimationFrame(raf);
-            console.error("[homeform] live pose failed", e);
+            console.error("[muscleglow] live pose failed", e);
             // engine crashed (WebGL context lost…): move to the next engine, up to the WebAssembly one
             if (recovered < 2 && lmk.kind !== "movenet-wasm") { recovered++; if (lmk.kind === "mediapipe-gpu") markGpuBroken(); else markMediapipeBroken(); getEngine().then((l) => alive && start(l)).catch(() => setModelError(true)); }
             else setModelError(true);

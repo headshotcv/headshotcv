@@ -100,14 +100,14 @@ export function ExercisesAdmin({ initial }: { initial: Row[] }) {
 
 export function OffersAdmin({ initial }: { initial: Row[] }) {
   const [rows, setRows] = useState(initial);
-  const [f, setF] = useState({ key: "", name: "", description: "", price: "", interval: "month", stripePriceId: "", active: false });
+  const [f, setF] = useState({ key: "", name: "", description: "", price: "", interval: "month", whopPlanId: "", active: false });
   const [msg, setMsg] = useState<string | null>(null);
   async function add(e: React.FormEvent) {
     e.preventDefault();
     const key = f.key.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 64);
     if (!key || !f.name.trim()) return setMsg("Identifiant et nom obligatoires.");
-    const value = { name: f.name.trim(), description: f.description.trim(), price: f.price ? Number(f.price.replace(",", ".")) : null, interval: f.interval, stripePriceId: f.stripePriceId.trim() || null, active: f.active };
-    try { await api("PUT", { kind: "offer", key, value }); setRows((r) => [...r.filter((x) => x.key !== key), { kind: "offer", key, value }]); setMsg("Offre enregistrée."); setF({ key: "", name: "", description: "", price: "", interval: "month", stripePriceId: "", active: false }); } catch (err) { setMsg((err as Error).message); }
+    const value = { name: f.name.trim(), description: f.description.trim(), price: f.price ? Number(f.price.replace(",", ".")) : null, interval: f.interval, whopPlanId: f.whopPlanId.trim() || null, active: f.active };
+    try { await api("PUT", { kind: "offer", key, value }); setRows((r) => [...r.filter((x) => x.key !== key), { kind: "offer", key, value }]); setMsg("Offre enregistrée."); setF({ key: "", name: "", description: "", price: "", interval: "month", whopPlanId: "", active: false }); } catch (err) { setMsg((err as Error).message); }
   }
   async function remove(key: string) { try { await api("DELETE", undefined, `?kind=offer&key=${key}`); setRows((r) => r.filter((x) => x.key !== key)); } catch (err) { setMsg((err as Error).message); } }
   const inp = "min-h-11 w-full rounded-xl border border-line bg-ink-2 px-3 outline-none focus:border-volt";
@@ -121,7 +121,7 @@ export function OffersAdmin({ initial }: { initial: Row[] }) {
               <li key={r.key} className="rounded-2xl border border-line p-4">
                 <div className="flex items-start justify-between gap-2"><p className="font-semibold">{String(r.value.name)}</p><span className={cn("rounded-full px-2 py-0.5 text-xs", r.value.active ? "bg-volt text-ink" : "bg-line text-bone/70")}>{r.value.active ? "prête" : "brouillon"}</span></div>
                 <p className="mt-1 text-sm text-bone/70">{String(r.value.description ?? "")}</p>
-                <p className="mt-2 font-mono text-xs text-mute">{r.value.price !== null && r.value.price !== undefined ? `${String(r.value.price).replace(".", ",")} € / ${r.value.interval === "year" ? "an" : "mois"}` : "prix non défini"} · {r.value.stripePriceId ? String(r.value.stripePriceId) : "Price ID Stripe à créer"}</p>
+                <p className="mt-2 font-mono text-xs text-mute">{r.value.price !== null && r.value.price !== undefined ? `${String(r.value.price).replace(".", ",")} € / ${r.value.interval === "year" ? "an" : "mois"}` : "prix non défini"} · {r.value.whopPlanId ? String(r.value.whopPlanId) : "Price ID Whop à créer"}</p>
                 <button type="button" onClick={() => remove(r.key)} className="mt-3 text-xs text-flare underline">Supprimer</button>
               </li>
             ))}
@@ -136,7 +136,7 @@ export function OffersAdmin({ initial }: { initial: Row[] }) {
           <label className="text-sm sm:col-span-2">Description<input className={inp} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
           <label className="text-sm">Prix TTC (€)<input className={inp} inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder="à définir" /></label>
           <label className="text-sm">Période<select className={inp} value={f.interval} onChange={(e) => setF({ ...f, interval: e.target.value })}><option value="month">Mensuelle</option><option value="year">Annuelle</option></select></label>
-          <label className="text-sm sm:col-span-2">Price ID Stripe (facultatif)<input className={inp} value={f.stripePriceId} onChange={(e) => setF({ ...f, stripePriceId: e.target.value })} placeholder="price_…" /></label>
+          <label className="text-sm sm:col-span-2">Plan Whop (facultatif)<input className={inp} value={f.whopPlanId} onChange={(e) => setF({ ...f, whopPlanId: e.target.value })} placeholder="plan_…" /></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} className="accent-[var(--color-volt)]" />Marquer comme prête</label>
           <div className="sm:col-span-2"><Button type="submit">Enregistrer l’offre</Button>{msg && <span role="status" className="ml-3 text-sm text-volt">{msg}</span>}</div>
         </form>

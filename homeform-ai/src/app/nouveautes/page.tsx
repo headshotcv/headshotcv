@@ -1,5 +1,5 @@
 import { MarketingShell, PageHero } from "@/components/marketing/MarketingShell";
-export const metadata = { title: "Nouveautés", description: "Les dernières évolutions de HOMEFORM." };
+export const metadata = { title: "Nouveautés", description: "Les dernières évolutions de MuscleGlow." };
 const LOG = [
   { v: "0.3", date: "Novembre 2026", items: ["Comptage des répétitions en direct pendant le filmage", "Bilan de départ en 4 tests, avec comptage par la caméra", "Programme calculé sur ton bilan", "Séries hebdomadaires, paliers, niveau et défi du jour", "Corrections classées : « à corriger en premier »", "Une fente filmée de côté n’est plus prise pour un squat"] },
   { v: "0.2", date: "Novembre 2026", items: ["Vraies vidéos d’entraînement analysées sur la page d’accueil", "Programmes en diapositives", "Analyse de démonstration sur deux vidéos réelles"] },
@@ -8,7 +8,7 @@ const LOG = [
 export default function Page() {
   return (
     <MarketingShell>
-      <PageHero eyebrow="Nouveautés" clip="darkPushups" title={<>Quoi de neuf<br /><span className="text-volt">chez HOMEFORM.</span></>} intro="Chaque version, ce qui a changé." cta={false} />
+      <PageHero eyebrow="Nouveautés" clip="darkPushups" title={<>Quoi de neuf<br /><span className="text-volt">chez MuscleGlow.</span></>} intro="Chaque version, ce qui a changé." cta={false} />
       <section className="wrap max-w-3xl py-16">
         <ol className="relative space-y-10 border-l border-line pl-8">
           {LOG.map((r) => (

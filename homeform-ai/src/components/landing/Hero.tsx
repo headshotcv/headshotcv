@@ -141,7 +141,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <p className="wrap pb-3 text-[11px] text-mute lg:absolute lg:bottom-4 lg:left-0 lg:pb-0">Vidéo réelle (Mixkit) analysée par le moteur HOMEFORM : repères, angles et observation sont ceux calculés sur cette vidéo.</p>
+      <p className="wrap pb-3 text-[11px] text-mute lg:absolute lg:bottom-4 lg:left-0 lg:pb-0">Vidéo réelle (Mixkit) analysée par le moteur MuscleGlow : repères, angles et observation sont ceux calculés sur cette vidéo.</p>
     </section>
   );
 }

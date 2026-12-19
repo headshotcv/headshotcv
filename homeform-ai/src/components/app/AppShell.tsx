@@ -10,6 +10,7 @@ import { Logo } from "@/components/ui/Logo";
 import { LocalModeBanner } from "./LocalModeBanner";
 import { resetDemo } from "@/lib/demo/demoRepo";
 import { VoiceToggle } from "@/components/coach/CoachVoice";
+import { useClaimDraft } from "@/lib/store/useClaimDraft";
 import { cn } from "@/lib/cn";
 
 type Item = readonly [href: string, label: string, icon: string];
@@ -59,6 +60,7 @@ function UserCard({ base }: { base: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { base, demo, refresh, data } = useAccount();
+  useClaimDraft();
   const path = usePathname();
   const [more, setMore] = useState(false);
   useEffect(() => { setMore(false); }, [path]);

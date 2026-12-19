@@ -178,7 +178,7 @@ export function getLandmarker(onProgress?: (f: number) => void): Promise<PL> {
     landmarkers[d] = create(d).catch(async (e) => {
       delete landmarkers[d];
       if (d === "GPU") {
-        console.warn("[homeform] GPU pose delegate unavailable, using CPU", e);
+        console.warn("[muscleglow] GPU pose delegate unavailable, using CPU", e);
         markGpuBroken();
         return getLandmarker(onProgress);
       }
@@ -239,7 +239,7 @@ export async function getEngine(onProgress?: (f: number) => void): Promise<PoseE
       const lmk = await getLandmarker(onProgress);
       return mediapipeEngine(lmk, currentDelegate() === "GPU" ? "mediapipe-gpu" : "mediapipe-cpu");
     } catch (e) {
-      console.warn("[homeform] MediaPipe unavailable, switching to the WebAssembly engine", e);
+      console.warn("[muscleglow] MediaPipe unavailable, switching to the WebAssembly engine", e);
       markMediapipeBroken();
     }
   }
@@ -249,7 +249,7 @@ export async function getEngine(onProgress?: (f: number) => void): Promise<PoseE
     onProgress?.(1);
     return new MoveNetEngine(tf, model);
   } catch (e) {
-    console.error("[homeform] WebAssembly pose engine failed to load", e);
+    console.error("[muscleglow] WebAssembly pose engine failed to load", e);
     throw new PoseError(typeof WebAssembly === "undefined" ? "no_webgl" : "model_load");
   }
 }
@@ -447,7 +447,7 @@ async function runOnce(src: string, engine: PoseEngine, onProgress: (p: ExtractP
     const frames = sampler.frames;
     if (!frames.length) throw new PoseError("decode", "aucune image analysée");
     const meta: VideoMeta = { width: video.videoWidth, height: video.videoHeight, duration: duration ?? frames[frames.length - 1].t };
-    console.info(`[homeform] ${frames.length} frames analysed (${(frames.length / Math.max(0.1, meta.duration)).toFixed(1)}/s of video, ${engine.kind}, ${played ? "playback" : "seek"}, ${Math.round(sampler.cost)} ms/frame)`);
+    console.info(`[muscleglow] ${frames.length} frames analysed (${(frames.length / Math.max(0.1, meta.duration)).toFixed(1)}/s of video, ${engine.kind}, ${played ? "playback" : "seek"}, ${Math.round(sampler.cost)} ms/frame)`);
     return { frames, meta };
   } finally {
     video.pause();
@@ -471,7 +471,7 @@ export async function extractPoses(
     } catch (e) {
       if (e instanceof PoseError || (e as Error).name === "AbortError") throw e;
       // The runtime crashed (typically WebGL context lost): fall back to the next engine.
-      console.error(`[homeform] pose engine crashed (${engine.kind})`, e);
+      console.error(`[muscleglow] pose engine crashed (${engine.kind})`, e);
       if (engine.kind === "mediapipe-gpu") markGpuBroken();
       else if (engine.kind === "mediapipe-cpu") markMediapipeBroken();
       else throw new PoseError("engine");

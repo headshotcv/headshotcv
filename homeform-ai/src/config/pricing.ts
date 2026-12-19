@@ -1,6 +1,6 @@
 /**
  * Offres — modifie ici les prix affichés. Les prix réellement facturés sont ceux des
- * Price IDs Stripe (STRIPE_PRICE_MONTHLY / STRIPE_PRICE_ANNUAL) : garde-les synchronisés.
+ * plans Whop (WHOP_PLAN_MONTHLY / WHOP_PLAN_ANNUAL) : garde-les synchronisés.
  */
 export type PlanId = "monthly" | "annual";
 

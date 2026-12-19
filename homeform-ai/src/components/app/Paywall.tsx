@@ -13,7 +13,7 @@ export function Paywall({ feature, children }: { feature: string; children: Reac
     <div className="mx-auto max-w-xl py-16 text-center">
       <p className="eyebrow !text-volt">Abonnement requis</p>
       <h1 className="display mt-4 text-5xl sm:text-6xl">{feature}</h1>
-      <p className="mt-4 text-bone/70">Cette partie est incluse dans l’abonnement HOMEFORM : {formatPrice(PLANS.monthly.price)} par mois ou {formatPrice(PLANS.annual.price)} par an, résiliable à tout moment.</p>
+      <p className="mt-4 text-bone/70">Cette partie est incluse dans l’abonnement MuscleGlow : {formatPrice(PLANS.monthly.price)} par mois ou {formatPrice(PLANS.annual.price)} par an, résiliable à tout moment.</p>
       <ButtonLink href="/abonnement" size="lg" arrow className="mt-8">Voir l’offre</ButtonLink>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { SITE } from "@/config/site";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -19,9 +20,19 @@ import { EXERCISE_LABEL } from "@/components/analysis/ReportView";
 import { ChallengeCard } from "../Motivation";
 import { cn } from "@/lib/cn";
 
-function PaymentBeacon({ ok }: { ok: boolean }) {
-  useEffect(() => { if (ok) track("payment_success", {}); }, [ok]);
-  return null;
+/** Back from Whop: access opens when the webhook arrives (a few seconds), so the account is re-read until then. */
+function PaymentReturn() {
+  const { data, refresh } = useAccount();
+  const ok = hasAccess(data.subscription);
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (ok) { track("payment_success", {}); return; }
+    let n = 0;
+    const id = setInterval(() => { if (++n > 30) { clearInterval(id); setLate(true); } else refresh(); }, 2000);
+    return () => clearInterval(id);
+  }, [ok, refresh]);
+  if (ok) return <p role="status" className="rounded-2xl border border-volt/40 bg-volt/[0.06] p-4"><Emo>🎉</Emo> Paiement confirmé. Bienvenue, ton accès est ouvert !</p>;
+  return <p role="status" className="rounded-2xl border border-amber-300/40 bg-amber-300/[0.06] p-4 text-amber-100">{late ? <>Nous n’avons pas encore reçu la confirmation de ton paiement. Ne paie pas une deuxième fois : recharge la page dans quelques minutes ou écris-nous à {SITE.contactEmail}.</> : "Vérification de ton paiement en cours… Ton accès s’ouvre automatiquement."}</p>;
 }
 
 /** Overview (Vue d'ensemble): every widget is computed from the account's real data. */
@@ -44,8 +55,7 @@ export function TodayPage() {
 
   return (
     <div className="space-y-6">
-      <PaymentBeacon ok={paid} />
-      {paid && <p role="status" className="rounded-2xl border border-volt/40 bg-volt/[0.06] p-4"><Emo>🎉</Emo> Paiement confirmé. Bienvenue ! L’activation peut prendre quelques secondes — recharge la page si besoin.</p>}
+      {paid && <PaymentReturn />}
       {sp.get("checkout") === "dev" && <p role="status" className="rounded-2xl border border-amber-300/40 p-4 text-amber-100">Accès de test activé (mode développement, aucun paiement).</p>}
 
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-end justify-between gap-4">

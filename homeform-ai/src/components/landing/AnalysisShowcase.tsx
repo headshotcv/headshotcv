@@ -33,7 +33,7 @@ export function AnalysisShowcase() {
     <section id="analyse" className="relative py-24 sm:py-32" aria-labelledby="an-title">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[600px] bg-[radial-gradient(ellipse_at_top,rgba(212,255,58,0.08),transparent_60%)]" />
       <div className="wrap">
-        <SectionHead index="03" eyebrow="L'analyse" title={<span id="an-title">Ce que l’IA voit.<br /><span className="text-bone/40">Et seulement ce qu’elle voit.</span></span>} intro="Ci-dessous, de vraies vidéos passées dans le moteur HOMEFORM. Chaque retour s’appuie sur une mesure : un angle, une durée, une répétition précise. Quand la vidéo ne permet pas de conclure, le rapport le dit." />
+        <SectionHead index="03" eyebrow="L'analyse" title={<span id="an-title">Ce que l’IA voit.<br /><span className="text-bone/40">Et seulement ce qu’elle voit.</span></span>} intro="Ci-dessous, de vraies vidéos passées dans le moteur MuscleGlow. Chaque retour s’appuie sur une mesure : un angle, une durée, une répétition précise. Quand la vidéo ne permet pas de conclure, le rapport le dit." />
 
         <div className="mt-10 flex flex-wrap gap-2" role="tablist" aria-label="Vidéo analysée">
           {CLIPS.map((c, i) => (
@@ -77,7 +77,7 @@ export function AnalysisShowcase() {
                 {tab === "obs" ? <div className="space-y-3">{r.observations.slice(0, 3).map((o, i) => <ObservationCard key={o.id} o={o} first={i === 0} onSeek={(s) => seek(Math.max(0, s - 0.6))} />)}</div> : <QualityList result={r} />}
               </>
             ) : <div className="h-96 animate-pulse rounded-2xl bg-white/[0.04]" />}
-            <p className="text-xs leading-relaxed text-mute">Angles estimés en 2D. HOMEFORM ne détecte pas de blessure et ne pose aucun diagnostic. Seuils indicatifs en cours de validation avec des professionnels qualifiés. Vidéos : Mixkit.</p>
+            <p className="text-xs leading-relaxed text-mute">Angles estimés en 2D. MuscleGlow ne détecte pas de blessure et ne pose aucun diagnostic. Seuils indicatifs en cours de validation avec des professionnels qualifiés. Vidéos : Mixkit.</p>
           </div>
         </div>
       </div>

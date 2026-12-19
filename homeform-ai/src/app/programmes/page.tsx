@@ -52,7 +52,7 @@ export default function Page() {
             </Link>
           ))}
         </div>
-        <p className="mt-8 text-sm text-mute">Démonstrations animées originales générées par HOMEFORM.</p>
+        <p className="mt-8 text-sm text-mute">Démonstrations animées originales générées par MuscleGlow.</p>
       </section>
     </MarketingShell>
   );

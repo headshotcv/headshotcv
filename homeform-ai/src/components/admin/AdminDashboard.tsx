@@ -52,7 +52,7 @@ export function AdminDashboard({ m, days, periods, source, error, revenue, subs,
         <Kpi emoji="✍️" label="Inscriptions" value={m.signups} hint={`${m.rates.signup ?? "—"} % des visiteurs`} />
         <Kpi emoji="💳" label="Abonnements actifs" value={subs?.active ?? null} na="Supabase requis" hint={subs ? `${subs.monthly} mensuels · ${subs.annual} annuels · ${subs.pastDue} en échec` : undefined} />
         <Kpi emoji="📈" label="Conversion" value={m.rates.overall} suffix=" %" decimals={1} na="—" hint="visiteurs → paiements (événements)" />
-        <Kpi emoji="💶" label="Revenus encaissés" value={revenue ? revenue.amount : null} decimals={2} suffix={revenue ? ` ${revenue.currency === "EUR" ? "€" : revenue.currency}` : ""} na="Stripe requis" hint={revenue ? `${revenue.invoices} facture(s) payée(s) · Stripe` : undefined} />
+        <Kpi emoji="💶" label="Revenus encaissés" value={revenue ? revenue.amount : null} decimals={2} suffix={revenue ? ` ${revenue.currency === "EUR" ? "€" : revenue.currency}` : ""} na="Supabase requis" hint={revenue ? `${revenue.invoices} paiement(s) · Whop, avant frais` : undefined} />
         <Kpi emoji="🏃" label="Utilisateurs actifs" value={activeAccounts.d7 ?? (source === "memory" ? m.active7 : null)} na="Supabase requis" hint={activeAccounts.d7 !== null ? `7 j (séances) · ${activeAccounts.d30 ?? "—"} sur 30 j` : "7 j · visiteurs de l’espace membre"} />
       </div>
 

@@ -10,6 +10,7 @@ import { segmentReps } from "./reps.ts";
 import { KEY_JOINTS } from "./classify.ts";
 import { THRESHOLDS as T } from "./thresholds.ts";
 import { PROFILES } from "./profiles.ts";
+import { heightOnlyReps, shoulderHeight, type HeightSample } from "./pushup.ts";
 
 export interface LiveState {
   angle: number | null;
@@ -33,6 +34,9 @@ export function primaryAngle(lm: Landmark[], exercise: ExerciseId, aspect: numbe
 export class LiveRepCounter {
   private times: number[] = [];
   private angles: (number | null)[] = [];
+  private heights: HeightSample[] = [];
+  /** repetitions that left the rolling buffer */
+  private base = 0;
   private visL = 0;
   private visR = 0;
   private last: LiveState = { angle: null, reps: 0, hint: "Place-toi dans le cadre", tracking: false };
@@ -41,9 +45,25 @@ export class LiveRepCounter {
   private aspect: number;
   constructor(exercise: ExerciseId, aspect: number) { this.exercise = exercise; this.aspect = aspect; }
 
+  private add(t: number, angle: number | null, lm: Landmark[] | null) {
+    this.times.push(t); this.angles.push(angle); this.heights.push(shoulderHeight(lm, this.aspect));
+    if (this.times.length <= 1200) return;
+    const before = this.count();
+    for (const a of [this.times, this.angles, this.heights]) a.splice(0, 300);
+    this.base += Math.max(0, before - this.count());
+  }
+
+  /** Repetitions present in the buffer. */
+  private count(): number {
+    const prof = PROFILES[this.exercise];
+    const sig = smooth(this.angles);
+    const reps = segmentReps(prof.invert ? sig.map((x) => (x === null ? null : 360 - x)) : sig, this.times, { minRange: prof.minRange });
+    return reps.length + (this.exercise === "pushup" ? heightOnlyReps(reps, this.heights, this.times).length : 0);
+  }
+
   push(tSec: number, lm: Landmark[] | null): LiveState {
     if (!lm) {
-      this.times.push(tSec); this.angles.push(null);
+      this.add(tSec, null, null);
       this.last = { ...this.last, angle: null, hint: "Aucune personne détectée", tracking: false };
       return this.last;
     }
@@ -53,8 +73,7 @@ export class LiveRepCounter {
     this.visR = this.visR * 0.9 + (R.reduce((s, i) => s + lm[i].visibility, 0) / 3) * 0.1;
     const side: Side = this.visL >= this.visR ? "left" : "right";
     const a = primaryAngle(lm, this.exercise, this.aspect, side);
-    this.times.push(tSec); this.angles.push(a);
-    if (this.times.length > 1200) { this.times.splice(0, 300); this.angles.splice(0, 300); }
+    this.add(tSec, a, lm);
 
     const m = T.detection.edgeMargin;
     const outside = KEY_JOINTS.some((i) => lm[i].x < m || lm[i].x > 1 - m || lm[i].y < m || lm[i].y > 1 - m);
@@ -63,9 +82,7 @@ export class LiveRepCounter {
     let reps = this.last.reps;
     if (tSec - this.lastSeg > 0.25) {
       this.lastSeg = tSec;
-      const prof = PROFILES[this.exercise];
-      const sig = smooth(this.angles);
-      reps = segmentReps(prof.invert ? sig.map((x) => (x === null ? null : 360 - x)) : sig, this.times, { minRange: prof.minRange }).length;
+      reps = this.base + this.count();
     }
     this.last = { angle: a, reps, hint, tracking: a !== null };
     return this.last;

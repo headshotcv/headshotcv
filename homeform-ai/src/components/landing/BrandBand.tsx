@@ -13,7 +13,7 @@ const FACTS = [
 /** Ticker + giant logo with real training footage playing inside the letters + key facts. */
 export function BrandBand() {
   return (
-    <section aria-label="HOMEFORM en chiffres" className="relative">
+    <section aria-label="MuscleGlow en chiffres" className="relative">
       <div className="-rotate-1 bg-volt py-3 text-ink">
         <Marquee speed={45} items={TICKER.map((t) => <span key={t} className="display text-3xl sm:text-4xl">{t}</span>)} />
       </div>
@@ -21,7 +21,7 @@ export function BrandBand() {
         {/* video shows through the white letters (multiply) */}
         <div className="absolute inset-0"><VideoLoop clip="womanPushups" objectPosition="50% 40%" /></div>
         <div className="relative bg-ink mix-blend-multiply">
-          <p className="display select-none whitespace-nowrap text-center text-[25vw] leading-[0.8] text-white" aria-hidden>HOMEFORM</p>
+          <p className="display select-none whitespace-nowrap text-center text-[19vw] leading-[0.8] text-white" aria-hidden>MuscleGlow</p>
         </div>
       </div>
       <div className="wrap mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">

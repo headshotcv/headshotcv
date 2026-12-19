@@ -5,9 +5,9 @@ import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "HOMEFORM AI — Ton coach de musculation à la maison", template: "%s · HOMEFORM AI" },
-  description: "Filme ton squat ou tes pompes : HOMEFORM AI repère tes articulations, compte tes répétitions et te montre quoi travailler. Programme personnalisé sans salle de sport, directement dans le navigateur.",
-  openGraph: { title: "HOMEFORM AI", description: SITE.tagline, type: "website", locale: "fr_FR" },
+  title: { default: "MuscleGlow — Ton coach de musculation à la maison", template: "%s · MuscleGlow" },
+  description: "Filme ton squat ou tes pompes : MuscleGlow repère tes articulations, compte tes répétitions et te montre quoi travailler. Programme personnalisé sans salle de sport, directement dans le navigateur.",
+  openGraph: { title: "MuscleGlow", description: SITE.tagline, type: "website", locale: "fr_FR" },
   icons: { icon: "/icon.svg" },
 };
 

@@ -41,10 +41,10 @@ function Inner() {
         ))}
       </div>
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Progression des répétitions</p><RepProgress byEx={s.byEx} /></section>
-        <section className="rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Régularité</p><Heatmap heat={s.heat} /><p className="mt-6 text-sm text-bone/70">{s.regular} semaine(s) sur 8 à ton objectif de {s.target} séances.</p></section>
-        <section className="rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Séances par semaine</p><WeeklyBars weeks={s.weeks} target={s.target} /></section>
-        <section className="rounded-[24px] border border-line bg-ink-2 p-6">
+        <section className="min-w-0 rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Progression des répétitions</p><RepProgress byEx={s.byEx} /></section>
+        <section className="min-w-0 rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Régularité</p><Heatmap heat={s.heat} /><p className="mt-6 text-sm text-bone/70">{s.regular} semaine(s) sur 8 à ton objectif de {s.target} séances.</p></section>
+        <section className="min-w-0 rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Séances par semaine</p><WeeklyBars weeks={s.weeks} target={s.target} /></section>
+        <section className="min-w-0 rounded-[24px] border border-line bg-ink-2 p-6">
           <div className="mb-4 flex items-center justify-between"><p className="eyebrow">Objectifs personnels</p>{!adding && <button onClick={() => setAdding(true)} className="focus-ring text-sm text-volt">+ Ajouter</button>}</div>
           {adding && (
             <div className="mb-4 space-y-3 rounded-2xl border border-line p-4">
@@ -69,7 +69,7 @@ function Inner() {
         </section>
       </div>
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-[24px] border border-line bg-ink-2 p-6">
+        <section className="min-w-0 rounded-[24px] border border-line bg-ink-2 p-6">
           <div className="mb-4 flex items-center justify-between"><p className="eyebrow">Bilans</p><ButtonLink href={`${base}/bilan`} size="sm" variant="outline">Refaire le bilan</ButtonLink></div>
           {data.assessments.length === 0 ? <p className="text-sm text-mute">Aucun bilan pour l’instant.</p> : (
             <div className="overflow-x-auto">
@@ -82,9 +82,9 @@ function Inner() {
             </div>
           )}
         </section>
-        <div className="grid gap-4"><XpCard /><section className="rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Paliers de régularité</p><TierBadges /></section></div>
+        <div className="grid gap-4"><XpCard /><section className="min-w-0 rounded-[24px] border border-line bg-ink-2 p-6"><p className="eyebrow mb-4">Paliers de régularité</p><TierBadges /></section></div>
       </div>
-      <section className="rounded-[24px] border border-line bg-ink-2 p-6">
+      <section className="min-w-0 rounded-[24px] border border-line bg-ink-2 p-6">
         <p className="eyebrow mb-4">Historique des séances</p>
         {data.logs.length === 0 ? <p className="text-sm text-mute">Aucune séance enregistrée.</p> : (
           <ul className="divide-y divide-line">

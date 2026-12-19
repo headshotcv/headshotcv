@@ -1,12 +1,12 @@
 import { MarketingShell, PageHero, Prose } from "@/components/marketing/MarketingShell";
-export const metadata = { title: "Forces et limites de l’analyse", description: "Où l’analyse vidéo HOMEFORM est fiable, et où elle peut se tromper." };
+export const metadata = { title: "Forces et limites de l’analyse", description: "Où l’analyse vidéo MuscleGlow est fiable, et où elle peut se tromper." };
 export default function Page() {
   return (
     <MarketingShell>
       <PageHero eyebrow="Transparence" clip="loftSquats" title={<>Forces<br /><span className="text-volt">et limites.</span></>} intro="Une analyse automatique peut se tromper. Voici précisément où elle est utile, et où il faut s’en méfier." cta={false} />
       <article className="wrap max-w-3xl py-16"><Prose>
         <h2>En bref</h2>
-        <p>HOMEFORM mesure des angles et des durées sur ta vidéo, découpe tes répétitions et compare chaque mesure à des seuils indicatifs. C’est utile pour repérer un défaut qui revient sur plusieurs répétitions. Ce n’est <strong>pas</strong> un coach, ni un avis médical, et l’outil ne détecte pas de blessure.</p>
+        <p>MuscleGlow mesure des angles et des durées sur ta vidéo, découpe tes répétitions et compare chaque mesure à des seuils indicatifs. C’est utile pour repérer un défaut qui revient sur plusieurs répétitions. Ce n’est <strong>pas</strong> un coach, ni un avis médical, et l’outil ne détecte pas de blessure.</p>
         <h2>Là où l’analyse est fiable</h2>
         <ul>
           <li>Compter les répétitions d’une série de squats ou de pompes filmée de profil.</li>
